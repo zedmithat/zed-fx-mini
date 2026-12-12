@@ -1,33 +1,22 @@
-# Stereo Reverb
+# PLAT · stereo plate reverb
 
-Dört efektli sürüm REVERB ve KILL-DRY ile açılır. CN11’e müzik verin. Pad’e dokununca reverb’e ses girer. Parmağınızı kaldırınca giriş 128 frame boyunca kapanır ve mevcut kuyruk doğal olarak söner. KILL-DRY modunda CN10 yalnızca wet sinyali verir. INLINE modunda dry ses de duyulur. Başka bir efekt sekmesine geçince reverb dönüşü 128 frame içinde söner.
+In the original four-effect target, REVERB started wet-only. Touch admitted audio and release closed the input over 128 frames while the tail decayed. Changing effects faded the return over 128 frames. The [Club edition](club-ui.md) labels this effect PLAT and uses the unified switching ramps.
 
-| Kontrol | Davranış |
-|---|---|
-| X, soldan sağa | Nominal decay 0,35 saniyeden 5 saniyeye çıkar. |
-| Y, aşağıdan yukarı | Damping artar ve kuyruktaki tizler daha hızlı söner. |
-| High-pass | Stereo girişte sabit 150 Hz. |
-| FILTER, DELAY, ROLL | Aynı firmware içinde önceki üç efekti seçer. |
+X extends nominal decay from 0.35 to 5 seconds. Y increases high-frequency damping. A fixed stereo 150 Hz high-pass precedes two series Schroeder all-pass diffusers per channel. A normalized Hadamard matrix connects four delay lines. Each feedback coefficient depends on line length and decay. Feedback and damping are smoothed per sample. The old INLINE mode mixed full dry and half wet into the limiter.
 
-## DSP ve bellek
+The original `reverb_memory` used 42,400 bytes at `0xC01F7420` in `.sdram_bss`. The upper 7 MiB were write-back and the lower 1 MiB held the non-cacheable framebuffer and probe. Validity counters avoided clearing long lines during selection. The Club edition uses a [shared SDRAM pool](phase1-configuration.md).
 
-Her giriş kanalında seri iki Schroeder all-pass diffuser bulunur. Ardından dört delay hattını normalize Hadamard matrisiyle bağlayan stereo feedback delay network gelir. Her hattın feedback katsayısı kendi uzunluğundan ve seçilen decay süresinden hesaplanır. Damping ve feedback katsayıları sample başına yumuşatılır. KILL-DRY’da doğrudan giriş kopyası eklenmez. INLINE’da tam dry ve yarım wet toplanıp soft limiter’a gönderilir.
+## Prototype tests
 
-48 kHz’de delay hatları için toplam 42.400 byte statik float bellek ayrılır. ELF içinde `reverb_memory` adresi `0xC01F7420` ve bölümü `.sdram_bss` olur. Dört efektli sürümde MPU region 2 yalnızca CPU’nun kullandığı üst 7 MiB SDRAM’ı write-back cacheable yapar. Alttaki 1 MiB içindeki framebuffer ve SDRAM probe ile dahili SRAM’daki SAI DMA ring’leri non-cacheable kalır. Init ve efekt değişiminde hat geçerliliği sayaçla yönetilir.
+- Host impulses checked stereo response, dry leakage, both damping and decay endpoints, input high-pass response, tail release, switching and INLINE recovery. Isolated left and right impulses produced first reflections after 1,500 and 2,308 frames respectively. These are designed reflections.
+- The earlier OpenAV Loopa Faust implementation supplied a 0.6 all-pass coefficient and decay formula. Four branch lengths were scaled to one quarter. Using the same 48 kHz left impulse, energy from 0.5–2 seconds divided by energy in the first 0.5 seconds was under 0.000001 for both at 0.35 s decay. At 5 s decay the reference gave 5.01% and this implementation gave 14.65%. The comparison covered two settings and one input channel.
+- Regression tests included 25 delay settings, stereo filter response, 12 roll combinations and routing. SWD advanced from 4,985 to 76,764 blocks with zero stream and core faults. Peak DSP time was 104,323 cycles (483 µs) against the 144,000-cycle software threshold.
 
-## Doğrulama
+SRAM SHA-256 — `690679494652DB2EF53269D04A530668B769ED00F81E2230B33BA6363A5AFAEA`
 
-Kullanıcı karttaki Reverb dinleme adımını tamamladığını bildirdi. Damping’in tüm aralığına ilişkin ayrı bir dinleme sonucu verilmedi.
+## Reproducing the separate target
 
-- Host testi stereo impulse, dry sızıntısı, iki decay ucu, iki damping ucu, 150 Hz high-pass impulse response, bırakma sonrası kuyruk, efekt değişimi ve INLINE dry dönüşünü kapsar. Sol ve sağ girişe ayrı ayrı verilen impulse için ilk wet örnek sırasıyla 1.500 ve 2.308 frame sonra geldi. Bunlar reverb’ün tasarlanan ilk yansımalarıdır. Önceki 2,98 ms analog round-trip ölçümü Phase 1 pass-through’a aittir.
-- Önceki OpenAV Loopa projesindeki Faust `oav_reverb.h` incelendi. All-pass katsayısı 0,6 ve decay hesabı korundu. Kartta dört tank uzunluğu önceki dallardan dörtte bir ölçekle alındı. Aynı 48 kHz sol kanal impulse ile iki sürümün 0,5–2 saniye arası stereo enerjisi, ilk 0,5 saniyeye oranlandı. 0,35 saniye ayarında oran iki sürümde de 0,000001’in altındaydı. 5 saniye ayarında önceki sürümde %5,01 ve bu sürümde %14,65 ölçüldü. Karşılaştırma iki ayarı ve tek giriş kanalını kapsar.
-- Aynı dört efektli engine’de ilgili modu seçerek önceki Delay, Filter ve Roll host testleri de çalıştırıldı. 25 delay zamanlaması, stereo filter response, 12 tempo/bölüm roll kombinasyonu ve routing kontrolleri geçti.
-- Karttaki SRAM BIN SHA-256 değeri `690679494652DB2EF53269D04A530668B769ED00F81E2230B33BA6363A5AFAEA`.
-- Kart üzerindeki iki SWD okuması arasında sayaç 4.985’ten 76.764 block’a ilerledi. Son okumada `stream_fault=0`, `CFSR=HFSR=0` ve en uzun DSP süresi 104.323 cycle (483 µs) görüldü. DMA süre sınırı 144.000 cycle’dır.
-
-## Derleme
-
-README’deki CubeF7 ve ARM toolchain ortamında proje kökünden çalıştırın.
+Use the [build environment](../README.md#build-the-firmware) and set `$serial` to the target ST-LINK serial number for temporary SRAM loading. For Flash, use a separate build directory with `PHASE1_SRAM=OFF`.
 
 ```powershell
 cmake -S . -B build-reverb-ram -G Ninja "-DCMAKE_TOOLCHAIN_FILE=cmake/arm-gcc.cmake" "-DPHASE1_SRAM=ON" "-DXONE_STEREO_REVERB=ON"
@@ -36,7 +25,7 @@ python tests/verify_image.py build-reverb-ram/xone_stereo_reverb.elf
 ./tools/start-sram.ps1 -Serial $serial -Image build-reverb-ram/xone_stereo_reverb.bin
 ```
 
-Visual Studio x64 Native Tools Command Prompt içinde host testini çalıştırın.
+Historical host test command
 
 ```bat
 if not exist build-host mkdir build-host

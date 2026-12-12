@@ -1,17 +1,22 @@
-# ZED FX MINI · C03 donanım kontrolü
+# Hardware · STM32F746G-DISCO
 
-Referans kart MB1191-F746NGH6-C03. Bağlantılar ST şeması ve UM1907 ile, firmware ayarları çalışan Flash build’inin kaynakları ve önceki kart ölçümleriyle karşılaştırıldı. Bu kontrolde ST-LINK görünmedi. Yeni canlı elektrik ölçümü veya programlama yapılmadı. [ST C03 şeması](https://www.st.com/resource/en/schematic_pack/mb1191-f746ngh6-c03-schematic.pdf) · [ST UM1907](https://www.st.com/resource/en/user_manual/um1907-discovery-kit-with-stm32f746ng-mcu-stmicroelectronics.pdf)
+This guide covers **MB1191-F746NGH6-C03**. Compare your board revision with the [C03 schematic](https://www.st.com/resource/en/schematic_pack/mb1191-f746ngh6-c03-schematic.pdf) and [ST user manual UM1907](https://www.st.com/resource/en/user_manual/um1907-discovery-kit-with-stm32f746ng-mcu-stmicroelectronics.pdf) before choosing the power source or printing the enclosure.
 
-| Konu | Sonuç ve kullanıma etkisi |
-|---|---|
-| Ekran ve touch | C03’te U19 GJX043A6-40DY kullanılır. Önceki Rocktech modeli fiziksel pencere referansı olarak kullanılamaz. Mevcut firmware’de LTDC 480 × 272, touch I²C3 polling ile çalışıyor. Kartta pad ve TAP önceki fiziksel testlerde çalıştı. Soketler arkada olacaksa güncel görüntü ters kalır. Tüm çizimlerle birlikte touch X/Y dönüşümünü de döndürmek gerekir. |
-| Ses | CN11 mavi stereo analog giriş, CN10 yeşil stereo kulaklık/line çıkışıdır. Firmware’de WM8994 IN1 ve HPOUT1 seçimi bu bağlantıya uygundur. SAI2 A veri çıkışı, B veri girişi; PI4/5/6/7 ve PG10 kullanılır. MCLK ve FS bölücülerinden hesaplanan hız 47.991,07 Hz’dir (48 kHz hedefe göre −186 ppm). Bu değer osiloskopla ölçülmedi. |
-| Xone:96 | SND 1/2’de L ve R ayrı dengeli 6,35 mm çıkışlardır. CN11’e iki bağımsız kanalı 3,5 mm stereo TRS’ye taşıyan balanced-to-unbalanced stereo breakout gerekir. CN10’un sol/sağ sesini seçilen RTN çiftine ayırın. Tek bir dengeli mono çıkışın hot/cold uçlarını stereo L/R gibi bağlamak ters fazlı bir çift üretir. |
-| Seviye | Yazılımın giriş PGA ayarı −3 dB, ADC dijital kazancı 0 dB. CN10 için 75 BSP ses seviyesi seçili. Analog giriş doyduktan sonra çıkış soft limiter’ı bozulmayı gideremez. Xone send seviyesi için kalibre edilen en yüksek dBu ve CN10 nominal çıkış seviyesi henüz ölçülmedi. |
-| CPU, DMA ve SDRAM | HSE 25 MHz, SYSCLK 216 MHz. İki ses DMA halkası, DMA erişimli SRAM1’de 32 byte hizalı ve MPU ile non-cacheable. Ses DMA halkaları DTCM alanının dışındadır. C03 revizyon zincirinde SDRAM ISSI IS42S32400F-6BL. Kodun 16-bit FMC veri yolu, 4 bank × 4096 satır × 256 sütun × 2 byte = 8 MiB kullanılabilir alan oluşturur. QSPI parçası C03’te W25Q128JVEIQ; efekt tamponları SDRAM’de, firmware dahili Flash’ta. Uygulama QSPI kullanmıyor. |
-| Masaüstü ve kulüp beslemesi | CN14 ST-LINK Mini-B, CN12/CN13 USB OTG Micro-AB. PC ile kullanılan varsayılan JP1 5V-link konumunda ana kartın beslemesi USB enumeration ile etkinleşir. Sıradan şarj adaptöründe CN14’ten tek başına açılış garanti edilemez. Bağımsız kullanımda UM1907’deki CN13 + JP1 usb_fs veya CN12 + JP1 usb_hs seçeneği uygulanabilir. Harici besleme ile ST-LINK birlikte kullanılacaksa ST’nin bölüm 6.5 sıralaması izlenir. Mevcut kartta jumper değişimi yapılmadı. |
-| Mekanik | Kullanıcı STEP’i B-V14 modellerini içerir. C03 üretim ZIP’i bu oturumda ST sunucusundan alınamadı. Montaj delikleri ve soket profilleri verilen STEP’ten, optik merkez ofseti C03 fotoğrafından geldi. Kesin mekanik kabul için küçük ekran şablonu ve sökülebilir soket plakası kullanılır. |
+## Power
 
-Ses yolunun önceki fiziksel kanıtları arasında CN11→CN10 dinleme, efekt kabul testleri ve reset sonrası Flash’tan blok sayacının ilerlemesi bulunur. Referans kaynaklar ve pin/register ayrıntıları aşağıdadır. [Xone:96 üretici kılavuzu, arka panel 17–19](https://support.allen-heath.com/hc/en-gb/articles/43053562464017-Xone-96-User-Guide) · [Firmware yapılandırması](phase1-configuration.md) · [Önceki efekt testleri](club-ui.md)
+- **Computer and ST-LINK** — use CN14 Mini-B with JP1 at its default 5V-link position. Power-up relies on USB enumeration. A simple charger on CN14 may fail to power the board.
+- **Standalone** — consult UM1907 section 6.5 for CN13 Micro-AB with JP1 at usb_fs or CN12 Micro-AB with JP1 at usb_hs. Follow ST's connection sequence if also using ST-LINK. The recorded tests used the computer connection. Standalone jumper combinations remain untested.
 
+## Audio
 
+CN11 (blue) is a stereo line input feeding WM8994 IN1. CN10 (green) is the stereo HPOUT1 output. Each uses tip for left, ring for right and sleeve for common. For equipment with separate balanced channels, check how the source supports unbalanced operation and use two independent channels. Wiring the two signal legs of a single balanced mono output as left and right produces opposite polarity.
+
+Start with a low send level. The input PGA and ADC run at 0 dB and HPOUT1 runs at −2 dB. An output limiter cannot recover a clipped analog input. Maximum input dBu, output calibration, channel isolation and analog bypass leakage have yet to be measured. See [routing and gain setup](../README.md#connecting-a-mixer-or-audio-interface) and [source noise measurements](dj-filter.md).
+
+## Display, memory and mechanical fit
+
+The C03 display is U19 GJX043A6-40DY. LTDC drives 480 × 272 pixels and I²C3 polls the touch controller. The Club image rotates rendering and touch together. Rear-facing orientation was checked on the assembled unit.
+
+At 216 MHz the 16-bit FMC interface addresses 8 MiB of the IS42S32400F-6BL across four banks, 4,096 rows and 256 columns. Firmware resides in internal Flash. Effects use SDRAM. The W25Q128JVEIQ QSPI part is unused. The two aligned audio DMA rings reside in SRAM1. See [clocks and memory](phase1-configuration.md).
+
+The enclosure uses the B-V14 STEP geometry for hole centres and connector profiles. The optical offset came from a C03 photograph and was checked with a physical bezel. For a different board or cable, use the [fit jig and port trial](../enclosure/ultra25/Assembly.md) before printing all four parts.

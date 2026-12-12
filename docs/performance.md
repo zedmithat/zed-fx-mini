@@ -1,25 +1,29 @@
-# TAP, HOLD ve dört efektli X-Y pad
+# Four-effect performance controller · development record
 
-Cihaz 120 BPM, REVERB, KILL-DRY ve HOLD kapalı olarak başlar. İkinci satırdaki TAP’e çeyrek nota vuruşlarında dokunun. İkinci geçerli dokunuşla BPM güncellenir. Son dört geçerli aralığın ortalaması el zamanlamasındaki küçük farkları azaltır. Yaklaşık bir saniyeden uzun aradan sonra ilk dokunuş yeni diziyi başlatır. Tempo aralığı 60–180 BPM’dir.
+For the eight-effect firmware see [Club controls](club-ui.md). The earlier target opened on REVERB at 120 BPM with HOLD off and wet-only routing. Tap quarter notes to update the tempo from the second accepted tap. The prototype averaged four intervals from 60 to 180 BPM and began a new sequence after roughly one second.
 
-**HOLD** düğmesini açın, ardından pad’e dokunup bırakın. Crosshair son konumda kalır. TAP ve routing düğmeleri bu konumu korur. HOLD’u kapatmak pad’i bırakmakla aynı sonucu verir. Başka bir efekt seçmek latch’i temizler.
-
-| Efekt | X | Y | Pad bırakılınca, HOLD kapalı |
+| Effect | X | Y | On release |
 |---|---|---|---|
-| DELAY | 1/8, 3/16, 1/4, 1/2, 1/1 | Feedback ve feedback filtresi | Yeni giriş kapanır, mevcut tekrarlar söner |
-| FILTER | Logaritmik cutoff | Resonance ve drive | Wet çıkış söner |
-| ROLL | 1/2, 1/4, 1/8, 1/16 | High-pass | Yakalanan bölümün tekrarı durur |
-| REVERB | Decay | Damping | Yeni giriş kapanır, kuyruk söner |
+| DELAY | 1/8, 3/16, 1/4, 1/2, 1/1 | Feedback and tone | Stop feeding new audio and let repeats fade |
+| FILTER | Low-pass cutoff | Resonance and drive | Fade wet output |
+| ROLL | 1/2, 1/4, 1/8, 1/16 | High-pass | Release captured audio |
+| REVERB | Decay | Damping | Close input and let the tail decay |
 
-Delay sekmesinde ses göndermek için pad’e basın. Sürekli send için HOLD’u açın. Delay ve Roll, TAP ile değiştirilen aynı quarter-note tempo değerini kullanır. Roll pad’e dokunma anındaki geçmişi yakalar. Vuruş başlangıcına otomatik hizalama uygulanmaz.
+HOLD kept the selected effect active on release. Changing effects cleared the latch. The HAL-independent `audio/tempo_sync.h` accepts timestamped clock bytes. The foreground can call `tempo_sync_midi_byte` and forward a tempo update to `fx_engine_set_bpm` after 24 intervals of 0xF8. The hardware tested had no DIN input.
 
-## Clock bağlantısı
+## Verification
 
-`audio/tempo_sync.h` HAL’den bağımsızdır. Gelecekteki UART sürücüsü, alınan her clock byte’ını mikro­saniye zaman damgasıyla foreground’a aktarabilir. Foreground `tempo_sync_midi_byte` çağrısından değişiklik bildirimi aldığında TAP yolundaki gibi `fx_engine_set_bpm` çağırır. Her 24 adet 0xF8 aralığında bir tempo hesaplanır. Fiziksel DIN girişi bu sürümde bağlanmadı.
+- With simulated taps at 100 BPM, a quarter-note delay took 28,800 frames, a dotted eighth 21,600 and a sixteenth-note roll 7,200. Host tests exercised HOLD, release, selection, counter rollover and MIDI messages. The four DSP suites passed. Keeping the pad active through the input ramp allowed a like-for-like comparison to the earlier fixed send. All 25 delay results matched H9 timing at 1 ms display precision.
+- The SRAM build ran at `0x20010400`. SWD reads showed the tempo changing from 120.00 to 127.66 BPM. The last reading showed 84,891 blocks, zero stream and core faults and 110,708 cycles maximum (513 µs) against a 144,000-cycle threshold. The Flash build passed ELF checks. Only the SRAM image supplied the board measurements.
 
-## Derleme ve doğrulama
+| Image | SHA-256 |
+|---|---|
+| SRAM | `AA15B317F3EBC50E4F9D38506EDE3ECBA4D4B9EC5AC9557F812D2CE407405BD4` |
+| Flash | `69619C754A9483ADAA780D59BDB846A14E6579FB7E087C87B97235C275131C39` |
 
-README’deki ARM toolchain ortamında SRAM sürümünü derleyin.
+## Reproducing the separate target
+
+Use the [build environment](../README.md#build-the-firmware) and set `$serial` to the target ST-LINK serial number for temporary SRAM loading. For Flash, use a separate build directory with `PHASE1_SRAM=OFF`.
 
 ```powershell
 cmake -S . -B build-performance-ram -G Ninja "-DCMAKE_TOOLCHAIN_FILE=cmake/arm-gcc.cmake" "-DPHASE1_SRAM=ON" "-DXONE_PERFORMANCE=ON"
@@ -28,16 +32,10 @@ python tests/verify_image.py build-performance-ram/xone_performance.elf
 ./tools/start-sram.ps1 -Serial $serial -Image build-performance-ram/xone_performance.bin
 ```
 
-Visual Studio x64 Native Tools Command Prompt içinde gerçek UI event işleyicisini ve DSP’yi birlikte test edin. Host ortamı dokunma ve LCD sürücülerini taklit eder.
+Historical host test command
 
 ```bat
 if not exist build-host mkdir build-host
 cl /nologo /std:c11 /experimental:c11atomics /O2 /W4 /WX /DXONE_PERFORMANCE /DXONE_STEREO_REVERB /DXONE_BEAT_ROLL /DXONE_DJ_FILTER /Iaudio /Iui /Itests\panel_bsp audio\audio_block.c audio\tempo_sync.c audio\fx_engine.c audio\dj_filter.c audio\beat_roll.c audio\stereo_reverb.c ui\filter_panel.c tests\performance_test.c /Fobuild-host\ /Febuild-host\performance_test.exe
 build-host\performance_test.exe
 ```
-
-- Simüle edilen TAP ile 100 BPM’de çeyrek nota Delay 28.800 frame, noktalı sekizlik Delay 21.600 frame ve onaltılık Roll 7.200 frame ölçüldü. HOLD, bırakma, yeni efekt seçme, clock sayacının taşması ve MIDI clock byte dizisi denendi.
-- Önceki dört DSP test kümesi ilgili mod seçilerek çalıştırıldı. Delay’in önceki sabit send davranışıyla karşılaştırmada pad açık tutuldu ve giriş rampasının tamamlanması beklendi. H9 zaman dönüştürücüsü ile aynı beş tempo ve beş bölümde karşılaştırılan 25 echo sonucu 1 ms gösterim çözünürlüğünde eşleşti.
-- Kartta yükleme adresi `0x20010400`. SRAM BIN SHA-256 değeri `AA15B317F3EBC50E4F9D38506EDE3ECBA4D4B9EC5AC9557F812D2CE407405BD4`. Daha önce ölçülen 2,98 ms analog round-trip Phase 1 pass-through’a aittir.
-- Kart üzerindeki iki SWD okumasında tempo 120,00 BPM’den 127,66 BPM’e değişti. Son okumada 84.891 block, `stream_fault=0`, `CFSR=HFSR=0` ve en yüksek DSP süresi 110.708 cycle (513 µs) kaydedildi. DMA süre sınırı 144.000 cycle’dır.
-- Flash sürümü `build-performance-flash` dizininde `PHASE1_SRAM=OFF` ile derlendi ve ELF denetimini geçti. Flash BIN SHA-256 değeri `69619C754A9483ADAA780D59BDB846A14E6579FB7E087C87B97235C275131C39`. Donanım ölçümü SRAM sürümüne aittir.

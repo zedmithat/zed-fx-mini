@@ -1,16 +1,21 @@
-# Dub Tape Delay · ilk dinleme sürümü
+# TAPE · dub delay development record
 
-Kart açıldığında **120 BPM, 1/4 nota, feedback %0, Kill-Dry** seçilir. Bu SRAM sürümünde efekt sürekli aktiftir. LCD üzerindeki L/R meter giriş seviyesini gösterir. Xone send çıkışını CN11’e, CN10’u return girişine bağlayın. Kısa bir kick gönderip yalnızca return kanalını CUE ile dinlediğinizde yarım saniye sonra tek vuruş duyulmalıdır.
+The original standalone SRAM image opens at 120 BPM with quarter-note delay, zero feedback and wet-only output. Send one short beat to CN11. Monitor CN10 alone and listen for one repeat half a second later. In the [Club build](club-ui.md), first select TAPE in Bank A and touch the pad.
 
-## Sinyal yolu
+The 192,001-frame stereo SDRAM ring supports a whole note at 60 BPM (4 seconds). Each feedback path combines high-pass, low-pass and soft saturation. The first repeat passes through the output limiter. Peak and RMS measurements precede the effect.
 
-Stereo ring, external SDRAM’de 192.001 frame tutar. En uzun süre 60 BPM’de bir tam nota, yani 4 saniyedir. Her kanalın feedback hattında high-pass, low-pass ve yumuşak saturation vardır. İlk tekrar input sample’ını korur ve Phase 1 çıkış limiter’ından geçer. Peak ve RMS ölçümü efekt öncesinden alınır.
+The original foreground used `fx_engine_set_bpm`, `fx_engine_set_xy` and `fx_engine_set_inline` after `fx_engine_init`. The callback sampled controls once per block. X selected 1/8, 3/16 (dotted eighth), 1/4, 1/2 or 1/1. Y darkened repeats and raised feedback to 86%. A tap change crossfaded two read heads over 480 frames. Feedback and dry gain were smoothed per sample. The prototype's INLINE option mixed equal parts wet and dry.
 
-`fx_engine_init` ses başlamadan çağrılır. Foreground, `fx_engine_set_bpm`, `fx_engine_set_xy` ve `fx_engine_set_inline` ile kontrol verir. Audio callback, `fx_engine_process_block` üzerinden parametreleri block başına okur. X değeri sırasıyla 1/8, 3/16 (dotted 1/8), 1/4, 1/2 ve 1/1 seçer. Y arttıkça feedback %86’ya kadar yükselir ve tekrarların tonu koyulaşır. Tap değişiminde iki okuma noktası arasında 480 frame crossfade yapılır. Feedback ve dry gain sample başına yumuşatılır. Inline modu %50 dry ve %50 wet kullanır. Bu kontrollerin dokunmatik arayüzü sonraki aşamaya aittir.
+## Verification · 11 December 2026
 
-## Derleme ve test
+- All five divisions at 60, 90, 120, 137 and 180 BPM produced the first repeat at the expected stereo frame across wrap. At zero feedback the earlier frames and second repeat were silent. The 25 delays matched the H9 `timeMs` reference at 1 ms display resolution. The feedback smoother used the OpenAV Loopa coefficient of 0.001 per sample.
+- Enabling feedback produced a quieter second repeat. INLINE settled at 50% dry and switching back removed it. The 65,536-value limiter and meter regression passed.
+- Both images were 38,760 bytes. The original `delay_line` was at `0xC0080400`. DMA, vectors, stack limits and absence of linked heap allocators passed verification. See the [current memory map](phase1-configuration.md) before adding buffers.
+- SRAM read-back passed. Block counts progressed through 1,030, 1,838, 2,650 and 69,448 with zero stream and core faults. Peak processing time was 48,040 cycles (222 µs). Listening confirmed a single delayed beat. The 500 ms interval is the musical delay. [Loopback measurements](phase1-acceptance.md) cover the baseline audio path.
 
-Ana README’deki ARM toolchain ve `CUBE_F7_ROOT` ayarlarını kullanarak PowerShell’de çalıştırın.
+## Reproducing the separate target
+
+Use the [build environment](../README.md#build-the-firmware) and set `$serial` to the target ST-LINK serial number for temporary SRAM loading. For Flash, use a separate build directory with `PHASE1_SRAM=OFF`.
 
 ```powershell
 cmake -S . -B build-delay-ram -G Ninja "-DCMAKE_TOOLCHAIN_FILE=cmake/arm-gcc.cmake" "-DPHASE1_SRAM=ON" "-DXONE_DUB_DELAY=ON"
@@ -19,22 +24,9 @@ python tests/verify_image.py build-delay-ram/xone_dub_delay.elf
 ./tools/start-sram.ps1 -Serial $serial -Image build-delay-ram/xone_dub_delay.bin
 ```
 
-Flash için ayrı bir build dizininde `PHASE1_SRAM=OFF` seçilir. Host testini C11 destekli bir compiler ile çalıştırabilirsiniz.
+Historical host test command
 
 ```sh
 cc -std=c11 -O2 -Iaudio audio/fx_engine.c audio/audio_block.c tests/dub_delay_test.c -lm -o build-host/dub_delay_test
 ./build-host/dub_delay_test
 ```
-
-## Doğrulama · 11 Aralık 2026
-
-| Kontrol | Sonuç |
-|---|---|
-| Impulse testi | 60, 90, 120, 137 ve 180 BPM’in her birinde beş nota bölümü denendi. İki kanalda ilk tekrar beklenen sample’da çıktı. Feedback %0 iken önceki örnekler ve ikinci tekrar konumu sessizdi. Test ring sınırından geçti. |
-| Önceki projeyle karşılaştırma | Aynı 25 impulse süresi, H9 projesindeki `parameter_graphs.h::timeMs` hesabının 1 ms gösterim çözünürlüğünde eşleşti. OpenAV loopa örneğindeki sample başına 0,001 one-pole feedback yumuşatması temel alındı. |
-| Routing ve headroom | Host testlerinde feedback açılınca daha zayıf ikinci tekrar alındı. Inline modu %50 dry seviyesine oturdu ve Kill-Dry’a dönüşte dry sıfıra indi. Phase 1’in 65.536 PCM değeriyle limiter ve meter regresyonu geçti. |
-| ARM image | SRAM ve flash ELF/BIN derlendi. Her BIN 38.760 byte. `delay_line` adresi 0xC0080400. Image doğrulaması DMA ring’lerini, vector table’ı, stack sınırını ve heap allocator sembollerini denetledi. |
-| Fiziksel kart | SRAM’e yükleme ve read-back geçti. İlk üç okumada `processed_blocks` 1030, 1838 ve 2650 oldu. Ring birden fazla tur attıktan sonra sayaç 69.448’e ulaştı. `stream_fault`, CFSR ve HFSR sıfırdı. Gözlenen en yüksek block işleme süresi 48.040 cycle, 216 MHz’de yaklaşık 222 µs. |
-| İşitsel kabul | Kullanıcı CN10/return çıkışında yalnızca gecikmiş tek vuruş duyduğunu doğruladı. Açılış preset’i tek tekrar ve Kill-Dry dinleme testini geçti. |
-
-500 ms değeri effect süresidir. Önceki 2,98 ms analog loopback ölçümü Phase 1 pass-through’a aittir. Bu sürümün jack-to-jack impulse süresi ayrıca ölçülmedi.

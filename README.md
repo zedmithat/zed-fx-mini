@@ -1,76 +1,83 @@
 # ZED FX MINI
 
-**STM32F746G-DISCO üzerinde çalışan, Xone:96 için dokunmatik stereo efekt ünitesi.** Bir parmakla X-Y pad üzerinde sesi şekillendirirken diğer parmakla HOLD, TAP ve efekt seçimini kontrol edebilirsin. Club sürümü paralel Send/Return hattına yalnızca efekt sinyali gönderir.
+**A standalone stereo DJ effects processor built on the STM32F746G-DISCO.** Use one finger to shape the sound on the X-Y pad and another to freeze a delay, change banks or tap in a tempo. The Club firmware sends a **100% wet** signal back to a parallel effects loop.
 
-[İlk sürüm adayı](https://github.com/zedmithat/zed-fx-mini/releases/tag/v1.0.0-rc.1) · [Montaj](enclosure/ultra25/Assembly.md) · [Kontroller ve DSP](docs/club-ui.md) · [Otomatik tempo](docs/auto-tempo.md)
+[Download firmware](https://github.com/zedmithat/zed-fx-mini/releases/download/v1.0.0-rc.1/zed-fx-mini-1.0.0-rc.1.bin) · [Print the enclosure](https://github.com/zedmithat/zed-fx-mini/releases/download/v1.0.0-rc.1/zed-fx-mini-ultra25-print-en.zip) · [Controls and DSP](docs/club-ui.md) · [Release notes](https://github.com/zedmithat/zed-fx-mini/releases/tag/v1.0.0-rc.1)
 
 <p align="center">
-  <img src="docs/boot.png" width="48%" alt="ZED FX MINI açılış ekranı">
-  <img src="docs/club.png" width="48%" alt="DD-7 pad, Bank B, stereo seviye ve tempo kontrolleri">
+  <img src="docs/boot.png" width="48%" alt="ZED FX MINI startup screen">
+  <img src="docs/club.png" width="48%" alt="DD-7 touch pad with Bank B, level meters and tempo controls">
 </p>
 
-*Görüntüler firmware’in ekran testinden alındı. Sağdaki EXT göstergesi testin ürettiği MIDI Clock verisini kullanıyor.*
+*Screens from the firmware's host test. The test supplies MIDI Clock to exercise the EXT indicator.*
 
-## İlk kurulum
+## Quick start
 
-- **Kart** · STM32F746G-DISCO, 480 × 272 kapasitif ekran, WM8994 ve 8 MiB SDRAM. Kasa soketleri arkaya bakar. Ekran ve dokunma koordinatları bu yönde çalışır.
-- **Firmware** · [Flash dosyasını indir](https://github.com/zedmithat/zed-fx-mini/releases/download/v1.0.0-rc.1/zed-fx-mini-1.0.0-rc.1.bin). CN14 üzerinden ST-LINK’e bağlan. STM32CubeProgrammer’da SWD seç, BIN için başlangıç adresini `0x08000000` yap, programla ve doğrula. Reset sonrası DD-7 ve otomatik tempo açılır. Programlama karttaki uygulamayı değiştirir.
-- **Besleme** · Testlerde bilgisayara bağlı CN14 Mini-B ve JP1 üzerindeki 5V-link kullanıldı. Bağımsız kullanım için [besleme seçeneklerini](docs/c03-hardware.md) incele.
+1. Connect the board's **CN14 Mini-B** port to a computer. The tested setup uses the default JP1 **5V-link** position. For other power sources, see [power and hardware](docs/c03-hardware.md).
+2. Download the [Flash binary](https://github.com/zedmithat/zed-fx-mini/releases/download/v1.0.0-rc.1/zed-fx-mini-1.0.0-rc.1.bin). In STM32CubeProgrammer, connect through ST-LINK over **SWD**, select the BIN file and set the start address to `0x08000000`. Programming replaces the current application. Verify the write and reset the board.
+3. Orient the unit with the sockets facing away from you. It starts on **DD-7** with automatic tempo detection enabled.
+4. Connect a stereo line-level source to the **blue CN11 input**. Monitor the **green CN10 output** at low volume. Touch the pad during a short beat and listen for the delayed repeat.
 
-## Xone:96 bağlantısı
+## Connecting a mixer or audio interface
 
-İki adet stereo Y kablo gerekir. Her kablonun mikser ucunda iki adet 6,35 mm mono TS, cihaz ucunda bir adet 3,5 mm stereo TRS fiş bulunur.
-
-| Sinyal | Çıkış | Giriş |
-|---|---|---|
-| Gönderme | Xone:96 **SND 1** · üst L, alt R | ZED **CN11** · mavi |
-| Efekt dönüşü | ZED **CN10** · yeşil | Xone:96 **RTN A** · üst L/M, alt R |
+Use a parallel stereo send and return, or route a pair of interface outputs to the processor and bring the wet signal back on two inputs. Keep the original track in the main mix. Keep the effects return's send to this processor fully down to avoid a feedback loop. A serial master insert would remove the dry mix with this firmware.
 
 ~~~mermaid
 flowchart LR
-  source["Müzik kanalı"] --> mix["Ana miks"]
-  source --> send["SND 1 · L/R"]
+  src["Source channel"] --> mix["Main mix"]
+  src --> send["Stereo send"]
   send --> input["CN11 · IN"]
-  input --> fx["ZED FX MINI · %100 wet"]
+  input --> fx["ZED FX MINI · 100% wet"]
   fx --> output["CN10 · OUT"]
-  output --> rtn["RTN A · L/R"]
+  output --> rtn["Stereo return"]
   rtn --> mix
   style input fill:#0758a3,color:#fff
   style output fill:#00684a,color:#fff
 ~~~
 
-1. Return fader’ını indir. Arka panelde **Line** seç. A kanalının kaynağını **RTN** yap. A kanalındaki **SEND 1** kontrolünü kapalı tut.
-2. Müziğin çaldığı kanalda SEND 1’i yavaşça artır. L/R göstergelerinde son kırmızı LED yanarsa gönderme seviyesini düşür.
-3. A kanalını CUE ile dinle. DD-7 seçiliyken kısa bir vuruş boyunca pad’e dokun. Gecikmeli tekrarı duyduğunda A fader’ı ile dönüş miktarını ayarla.
+Both audio sockets on the unit are **3.5 mm stereo TRS**. Tip carries left, ring carries right and sleeve is common. Choose cables to match your equipment's connectors and supported signal levels. For a mixer with separate left and right ¼-inch jacks that accept unbalanced connections, use **two 3.5 mm stereo TRS to dual 6.35 mm TS breakout cables**. Each cable carries one stereo pair.
 
-[Allen & Heath Xone:96 kılavuzu](https://support.allen-heath.com/hc/en-gb/articles/43053562464017-Xone-96-User-Guide) · [Kart şeması, C03](https://www.st.com/resource/en/schematic_pack/mb1191-f746ngh6-c03-schematic.pdf)
+| Signal | From | To |
+|---|---|---|
+| Send | Mixer or interface outputs L/R | Blue CN11 · line input |
+| Return | Green CN10 · headphone output | Stereo return or two line inputs panned L/R |
 
-## Sekiz efekt
+Start with the return down. Raise the source send until both meters respond. Reduce the send if the last red LED lights. Monitor the return with CUE, then raise the return fader to blend in the effect. During a breakdown the tempo display can show **SEEK** while keeping the last valid BPM.
 
-| Bank A | İşlev | Bank B | İşlev |
+<details>
+<summary>Example setup · Allen &amp; Heath Xone:96</summary>
+
+Connect **SND 1** to CN11 and CN10 to **RTN A**. On each pair, the upper socket carries left and the lower socket carries right. Select **Line** on the rear panel, choose **RTN** on channel A and turn channel A's **SEND 1** all the way down. Adjust the source channel's SEND 1 and use the A fader for the wet mix. [Mixer manual](https://support.allen-heath.com/hc/en-gb/articles/43053562464017-Xone-96-User-Guide)
+
+</details>
+
+## Eight effects
+
+| Bank A | Sound | Bank B | Sound |
 |---|---|---|---|
-| TAPE | Tempo senkronlu dub delay | DD-7 | Ping-pong delay, SYNC / FREE ve Freeze |
-| FILT | Rezonanslı filtre | BLKH | Modülasyonlu koyu stereo reverb |
-| ROLL | 1/4 ile 1/64 arasında ritmik tekrar | GATE | Beş ritmik bölüm ve ayarlanabilir gate genişliği |
-| VERB | Stereo plate reverb | DRIV | LPF / OPEN / HPF ve asimetrik drive |
+| TAPE | Tempo-synced dub delay | DD-7 | Ping-pong delay with SYNC, FREE and Freeze |
+| FILT | Resonant DJ filter | BLKH | Dark, modulated stereo reverb |
+| ROLL | Beat repeat from 1/4 to 1/64 | GATE | Five rhythmic rates and variable pulse width |
+| PLAT | Stereo plate reverb | DRIV | Bipolar filter and asymmetric saturation |
 
-- **BANK A/B** karşı bankadaki aynı sıraya geçer. Efekt değişiminde HOLD çözülür. Ses 256 frame boyunca kısılır ve yeni efekt 256 frame boyunca açılır.
-- **HOLD** delay ve reverb kuyruklarını dondurur. ROLL döngüsünü sürdürür. FILT, GATE ve DRIV için son pad konumunu tutar.
-- **TAP** ile elle 60–180 BPM girilir. **700 ms basılı tutmak** otomatik takibi açar. SEEK sırasında son tempo korunur. AUTO, girişteki ritme kilitlendiğini gösterir. Otomatik aralık 95–155 BPM’dir.
+- **BANK A/B** selects the same slot in the other bank and releases HOLD. The engine fades the old effect out and the new effect in.
+- **HOLD** freezes delay and reverb tails, keeps a captured roll playing, or latches the current filter, gate or drive setting.
+- **TAP** sets the tempo manually from 60 to 180 BPM. Hold it for **700 ms** to resume [automatic detection](docs/auto-tempo.md) from 95 to 155 BPM.
 
-## 25° masaüstü kasa
+## Build the 25° desktop enclosure
 
-[STL baskı paketini indir](https://github.com/zedmithat/zed-fx-mini/releases/download/v1.0.0-rc.1/zed-fx-mini-ultra25-print.zip) · [Montaj STEP](enclosure/ultra25/Ultra25.step) · [Ahşap paneller](enclosure/ultra25/WoodPanels.md)
+[Assembly guide](enclosure/ultra25/Assembly.md) · [STEP assembly](enclosure/ultra25/Ultra25.step) · [Wood-grain panels](enclosure/ultra25/WoodPanels.md)
 
-![Ultra 25 kasa, arka panel ve prova şablonu](enclosure/ultra25/overview.png)
+<p align="center">
+  <img src="enclosure/ultra25/rear.png" width="48%" alt="Rear view with direct access to the board connectors">
+  <img src="enclosure/ultra25/jig.png" width="48%" alt="One-piece bezel and port alignment jig">
+</p>
 
-*CAD önizlemesindeki ekran eski prototipi gösterir. Güncel ekran yönü ve düğmeler sayfanın üstündeki görüntülerdedir.*
+The enclosure measures **146 × 105.6 × 61.17 mm**. Print the shell, the base and one pair of plain or textured side panels for a total of four parts. The optional `fit_test_jig.stl` lets you check the screen and plug fit first. Audio plugs with wide shoulders may need an extra 0.73 mm of narrow neck to seat fully.
 
-146 × 105,6 × 61,17 mm kasa dört baskıdan oluşur. Üst gövde, alt kapak ve bir çift yan panel bas. Düz veya ahşap dokulu yan panellerden bir çift seç. İsteğe bağlı `fit_test_jig.stl` ile önce ekranı ve fişlerini dene. Ses fişinin geniş gövdesi soket ağzına kadar geliyorsa yaklaşık 0,73 mm ek dar boyun payı gerekir.
+## Build the firmware
 
-## Kaynaktan derleme
-
-Tam [STM32CubeF7 1.17.4](https://www.st.com/en/embedded-software/stm32cubef7.html) paketi, GNU Arm Embedded 13.3.1, CMake 3.20+, Ninja ve Python 3 kullanıldı. CMake, Ninja ve Arm araçlarının dizinlerini PATH’e ekle. Aşağıdaki PowerShell komutlarını depo kökünde çalıştır.
+The tested toolchain uses the full [STM32CubeF7 1.17.4 package](https://www.st.com/en/embedded-software/stm32cubef7.html), GNU Arm Embedded 13.3.1, CMake 3.20 or later, Ninja and Python 3. Put CMake, Ninja and the Arm tools on your PATH. Run these commands in PowerShell from the repository root.
 
 ~~~powershell
 $env:CUBE_F7_ROOT = "$env:USERPROFILE/STM32Cube/Repository/STM32Cube_FW_F7_V1.17.4"
@@ -79,34 +86,34 @@ cmake --build build-club-flash
 python tests/verify_image.py build-club-flash/xone_club.elf
 ~~~
 
-Çıktılar `xone_club.elf`, `xone_club.bin` ve `xone_club.map` dosyalarıdır. **XONE_CLUB_UI=ON** sekiz efektli sürümü seçer. Seçenekler kapalıyken CMake ilk donanım testi olan pass-through hedefini derler. [Geçici SRAM çalıştırma ve bellek yerleşimi](docs/club-ui.md)
+**Keep `XONE_CLUB_UI=ON` for the eight-effect firmware.** The historical build flag selects the touchscreen layout and DSP features. With all options off, CMake builds the original pass-through diagnostic. The Club build produces `xone_club.elf`, `xone_club.bin` and `xone_club.map`. [Temporary SRAM builds and memory layout](docs/club-ui.md)
 
-## Testler ve ölçüm kapsamı
+## Test coverage
 
-| Kontrol | Sonuç |
+| Check | Result |
 |---|---|
-| Host | 10 C test programı. PCM, efektler, anahtarlama, tempo, dokunma ve LCD |
-| Analog loopback | Önceki üç kart kaydında 24 ölçüm, 143–144 frame, 2,9797–3,0006 ms. Efektin müzikal gecikmesi hariç |
-| Kalıcı sürüm | ST-LINK ile yazma ve doğrulama, reset sonrası Flash açılışı, 14.873 blokta 0 stream hatası |
-| Kasa | Baskı ve montaj tamamlandı. STEP kontrolünde 800 yerleşim incelendi |
-| Xone:96 | Gerçek mikser ile stereo Send/Return seviyesi, gürültü ve kanal izolasyonu kabul testi bekliyor |
+| Host | Ten C test programs passed across audio, effects, switching, tempo, touch and rendering |
+| Analog loopback | 24 measurements from three earlier board captures, 143–144 frames or 2.9797–3.0006 ms. This measures the codec and DMA path before intentional effect delays |
+| Flash | Verified via ST-LINK. After reset, 14,873 blocks processed with zero stream faults at the last check |
+| Enclosure | Printed and assembled. CAD verification covered 800 component placements |
+| External mixers | Mixer-specific levels, noise and channel isolation still need physical checks. The Xone:96 routing example is based on its manual |
 
-Visual Studio 2022 x64 Native Tools terminalinde `tests\run-host.cmd` çalıştır. C testleri STM32CubeF7 kurulumu gerektirmez. Fiziksel test kayıtlarını tekrar değerlendirmek için aşağıdaki komutu kullan.
+Run `tests\run-host.cmd` in a Visual Studio 2022 x64 Native Tools prompt. The host suite runs without STM32CubeF7. To reproduce the latency analysis from the saved measurements, run the following command.
 
 ~~~powershell
 python tests/analyze_latency.py tests/evidence/loopback-2026-12-11.bin tests/evidence/loopback-unified-2026-12-12.bin tests/evidence/loopback-round-led-2026-12-12.bin
 ~~~
 
-## Proje dizinleri
+## Repository map
 
-| Dizin | İçerik |
+| Directory | Contents |
 |---|---|
-| [audio](audio/) | DSP modülleri, kontrol veri yolu, ortak SDRAM havuzu ve tempo |
-| [board](board/) · [src](src/) | WM8994, SAI2 + DMA, MPU, girişler ve ana döngü |
-| [ui](ui/) | Club paneli, bitmap fontu ve açılış grafikleri |
-| [cmake](cmake/) · [linker](linker/) | ARM araç zinciri ve bellek haritası |
-| [tests](tests/) · [tools](tools/) | Host testleri, kart profili, SRAM yükleyici ve ölçüm kayıtları |
-| [enclosure/ultra25](enclosure/ultra25/) | STEP, STL, profil verileri, Python üretim ve doğrulama araçları |
-| [docs](docs/) | Club UI, Auto Tempo ve önceki prototiplerin test günlükleri |
+| [audio](audio/) | DSP modules, control bus, shared SDRAM pool and tempo |
+| [board](board/) · [src](src/) | WM8994, SAI2 DMA, MPU, touch and main loop |
+| [ui](ui/) | Touch panel, bitmap font and startup graphics |
+| [cmake](cmake/) · [linker](linker/) | Arm toolchain and memory map |
+| [tests](tests/) · [tools](tools/) | Host tests, board profiling, SRAM loader and captures |
+| [enclosure/ultra25](enclosure/ultra25/) | STEP, STL, print profiles and Python tools |
+| [docs](docs/) | Operating guides and hardware test records |
 
-[Harici bileşenler ve lisans bildirimleri](NOTICE.md)
+[Third-party components and notices](NOTICE.md)

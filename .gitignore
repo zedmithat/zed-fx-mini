@@ -21,3 +21,8 @@ __pycache__/
 !/enclosure/ultra25/oak_panels/*.json
 /enclosure/ultra25/housing_stock.step
 /docs/xone96-zed-fx-mini.png
+# Local annotated CAD previews
+/enclosure/ultra25/overview.png
+/enclosure/ultra25/assembly_detail.png
+/enclosure/ultra25/corner_detail.png
+/enclosure/ultra25/fixing_detail.png
