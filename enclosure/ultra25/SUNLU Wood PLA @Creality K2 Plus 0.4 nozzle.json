@@ -1,0 +1,83 @@
+{
+  "type": "filament",
+  "base_id": "GFSA04",
+  "from": "User",
+  "inherits": "CR-Wood @Creality K2 Plus 0.4 nozzle",
+  "name": "SUNLU Wood PLA @Creality K2 Plus 0.4 nozzle",
+  "filament_settings_id": [
+    "SUNLU Wood PLA @Creality K2 Plus 0.4 nozzle"
+  ],
+  "version": "26.8.4.20",
+  "compatible_printers": [
+    "Creality K2 Plus 0.4 nozzle"
+  ],
+  "filament_vendor": [
+    "SUNLU"
+  ],
+  "filament_type": [
+    "PLA"
+  ],
+  "filament_density": [
+    "1.10"
+  ],
+  "nozzle_temperature_initial_layer": [
+    "205"
+  ],
+  "nozzle_temperature": [
+    "200"
+  ],
+  "nozzle_temperature_range_low": [
+    "195"
+  ],
+  "nozzle_temperature_range_high": [
+    "205"
+  ],
+  "filament_max_volumetric_speed": [
+    "6"
+  ],
+  "filament_flow_ratio": [
+    "0.98"
+  ],
+  "material_flow_dependent_temperature": [
+    "0"
+  ],
+  "textured_plate_temp_initial_layer": [
+    "60"
+  ],
+  "textured_plate_temp": [
+    "55"
+  ],
+  "hot_plate_temp_initial_layer": [
+    "60"
+  ],
+  "hot_plate_temp": [
+    "55"
+  ],
+  "activate_chamber_temp_control": [
+    "0"
+  ],
+  "chamber_temperature": [
+    "0"
+  ],
+  "close_fan_the_first_x_layers": [
+    "2"
+  ],
+  "full_fan_speed_layer": [
+    "4"
+  ],
+  "fan_min_speed": [
+    "80"
+  ],
+  "fan_max_speed": [
+    "100"
+  ],
+  "additional_cooling_fan_speed": [
+    "0"
+  ],
+  "default_filament_colour": [
+    "#BD9066"
+  ],
+  "filament_notes": [
+    "SUNLU WOOD technical sheet v1.0 (2024-10), 50-100 mm/s band. For the K2 Plus 0.20 mm High Quality process and textured PEI or a hot plate. The flow ratio and volumetric speed are starting values pending spool calibration."
+  ]
+}

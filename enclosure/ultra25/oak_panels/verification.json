@@ -1,0 +1,40 @@
+{
+  "L": {
+    "triangles": 108544,
+    "depth_mm": 0.43,
+    "watertight": true,
+    "self_intersections": 0,
+    "print_bounds_mm": [
+      [
+        -61.16770553588867,
+        0.0,
+        0.0
+      ],
+      [
+        -0.00023312255507335067,
+        105.5999984741211,
+        3.5
+      ]
+    ],
+    "max_step_stl_centroid_deviation_mm": 0.01179293651554314
+  },
+  "R": {
+    "triangles": 108570,
+    "depth_mm": 0.43,
+    "watertight": true,
+    "self_intersections": 0,
+    "print_bounds_mm": [
+      [
+        -61.16747283935547,
+        0.0,
+        0.0
+      ],
+      [
+        -2.220446049250313e-16,
+        105.5999984741211,
+        3.5
+      ]
+    ],
+    "max_step_stl_centroid_deviation_mm": 0.014449012854453935
+  }
+}

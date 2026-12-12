@@ -1,0 +1,23 @@
+{
+  "type": "process",
+  "base_id": "GP004",
+  "from": "User",
+  "inherits": "0.12mm Standard @Creality K2 Plus 0.4 nozzle",
+  "name": "Oak Cheeks 0.12mm @Creality K2 Plus 0.4 nozzle",
+  "print_settings_id": "Oak Cheeks 0.12mm @Creality K2 Plus 0.4 nozzle",
+  "version": "26.8.4.20",
+  "layer_height": "0.12",
+  "initial_layer_print_height": "0.2",
+  "outer_wall_speed": "60",
+  "inner_wall_speed": "90",
+  "gap_infill_speed": "80",
+  "sparse_infill_speed": "90",
+  "internal_solid_infill_speed": "90",
+  "initial_layer_infill_speed": "60",
+  "top_surface_speed": "50",
+  "ironing_type": "no ironing",
+  "enable_support": "0",
+  "compatible_printers": [
+    "Creality K2 Plus 0.4 nozzle"
+  ]
+}

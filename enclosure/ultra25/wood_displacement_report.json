@@ -1,0 +1,93 @@
+{
+  "parameters": {
+    "grain_depth": 0.43,
+    "ring_scale": 3.2,
+    "fiber_freq": 0.84
+  },
+  "panels": [
+    {
+      "file": "side_cheek_L_wood.stl",
+      "seed": 716,
+      "triangles_before": 7506,
+      "triangles_after": 108544,
+      "unchanged_facets": 7077,
+      "bounds_before_mm": [
+        [
+          0.00023312255507335067,
+          0.0,
+          0.0
+        ],
+        [
+          61.16770553588867,
+          105.5999984741211,
+          3.5
+        ]
+      ],
+      "bounds_after_mm": [
+        [
+          0.00023312255507335067,
+          0.0,
+          0.0
+        ],
+        [
+          61.16770553588867,
+          105.5999984741211,
+          3.5
+        ]
+      ],
+      "depth_mm": 0.4300000071525574,
+      "edge_target_xy_mm": 0.28,
+      "active_edge_3d_p50_p95_max_mm": [
+        0.2809344661788637,
+        0.29173469363048504,
+        0.3351532086006567
+      ],
+      "watertight": true,
+      "consistently_outward": true,
+      "self_intersections": 0,
+      "protected_band_mm": 1.5
+    },
+    {
+      "file": "side_cheek_R_wood.stl",
+      "seed": 731,
+      "triangles_before": 7506,
+      "triangles_after": 108570,
+      "unchanged_facets": 7077,
+      "bounds_before_mm": [
+        [
+          2.220446049250313e-16,
+          0.0,
+          0.0
+        ],
+        [
+          61.16747283935547,
+          105.5999984741211,
+          3.5
+        ]
+      ],
+      "bounds_after_mm": [
+        [
+          2.220446049250313e-16,
+          0.0,
+          0.0
+        ],
+        [
+          61.16747283935547,
+          105.5999984741211,
+          3.5
+        ]
+      ],
+      "depth_mm": 0.4300000071525574,
+      "edge_target_xy_mm": 0.28,
+      "active_edge_3d_p50_p95_max_mm": [
+        0.2809118241951424,
+        0.2915266122547569,
+        0.33812796893233543
+      ],
+      "watertight": true,
+      "consistently_outward": true,
+      "self_intersections": 0,
+      "protected_band_mm": 1.5
+    }
+  ]
+}
