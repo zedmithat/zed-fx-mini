@@ -1,0 +1,5 @@
+take,warning,left_dbfs,right_dbfs,peak
+quiet1,False,-90.2665,-90.7612,4
+quiet2,True,-90.8418,-90.6339,6
+quiet3,True,-90.592,-90.5327,4
+quiet4,False,-90.3337,-90.5274,5

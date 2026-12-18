@@ -1,0 +1,351 @@
+{
+  "sha256": "1f06600e0c7f9ebf1726b49dfa33070525daa531edf2d080f3702da846842c71",
+  "start_utc": "2026-12-17T06:35:17.4965327+00:00",
+  "runs": [
+    {
+      "mode": 1,
+      "sequence": 1,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 6520,
+      "tx_peak": 4096,
+      "before": {
+        "blocks": 41502,
+        "worst": 14706,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 42027,
+        "worst": 22346,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "pilot1",
+      "command_warning": false,
+      "sha256": "aec881303407259a4ddbe54378e5467232eb094e6f38bf60fd661c62879c5b28"
+    },
+    {
+      "mode": 2,
+      "sequence": 2,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 4,
+      "tx_peak": 0,
+      "before": {
+        "blocks": 42376,
+        "worst": 22346,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 42883,
+        "worst": 22346,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "quiet1",
+      "command_warning": false,
+      "sha256": "13a33dfdab54a81604dda851a1eae03c76ea8040d556aab38452956e6510c5d3"
+    },
+    {
+      "mode": 3,
+      "sequence": 3,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 3216,
+      "tx_peak": 4096,
+      "before": {
+        "blocks": 56139,
+        "worst": 22346,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 56672,
+        "worst": 23217,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "sineL",
+      "command_warning": false,
+      "sha256": "eceda0e6098f445781fce26c35f0c1d2150459959aa7fb26c92667f6cbfadc5d"
+    },
+    {
+      "mode": 4,
+      "sequence": 4,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 3243,
+      "tx_peak": 4096,
+      "before": {
+        "blocks": 57037,
+        "worst": 23217,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 57554,
+        "worst": 23226,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "sineR",
+      "command_warning": false,
+      "sha256": "79c0d79e456ca8faa9d16a714d7178464a6a8299fd8bcd66eba06b4e913e4dfb"
+    },
+    {
+      "mode": 5,
+      "sequence": 5,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 6429,
+      "tx_peak": 8192,
+      "before": {
+        "blocks": 57901,
+        "worst": 23226,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 58421,
+        "worst": 23264,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "highL",
+      "command_warning": false,
+      "sha256": "131f6b8142124997dc739394a870ab9cd9fa443a9ae8abf3f863e51f09cd5f17"
+    },
+    {
+      "mode": 6,
+      "sequence": 6,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 6483,
+      "tx_peak": 8192,
+      "before": {
+        "blocks": 58786,
+        "worst": 23264,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 79714,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "highR",
+      "command_warning": true,
+      "sha256": "de3c1e1e8fc1cc7fa2c85b9dd71ce33de24b9ff95e6a959f338d1716b14b02e9"
+    },
+    {
+      "mode": 6,
+      "sequence": 7,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 6484,
+      "tx_peak": 8192,
+      "before": {
+        "blocks": 86085,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 86618,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "repeatR",
+      "command_warning": false,
+      "sha256": "25adc57c35b332acd3f49cd0cffa5656e0a19a12d257ce4ded5f6c2d2e828167"
+    },
+    {
+      "mode": 1,
+      "sequence": 8,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 6521,
+      "tx_peak": 4096,
+      "before": {
+        "blocks": 86970,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 87489,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "pilot2",
+      "command_warning": false,
+      "sha256": "58da8e7c7e99cde3bd87ab742175258299d631f763f90561958f511312370ecb"
+    },
+    {
+      "mode": 7,
+      "sequence": 9,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 2701,
+      "tx_peak": 3662,
+      "before": {
+        "blocks": 87834,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 88343,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "multiL",
+      "command_warning": false,
+      "sha256": "2f6eb2a72d795f8b2ddc70e7032b537d3d18cc1f5c8f343a24aca33c1ca635fc"
+    },
+    {
+      "mode": 8,
+      "sequence": 10,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 2726,
+      "tx_peak": 3662,
+      "before": {
+        "blocks": 88692,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 89204,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "multiR",
+      "command_warning": false,
+      "sha256": "0fa63a5dffcd68e2fc0737cf5a4961ccae72215afb3648aee4e504d89b441e08"
+    },
+    {
+      "mode": 2,
+      "sequence": 11,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 6,
+      "tx_peak": 0,
+      "before": {
+        "blocks": 89553,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 90061,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "quiet2",
+      "command_warning": true,
+      "sha256": "a36c527be82cd6c8d4f87e87b5a46b5e57f4076ca4a38708853dcf8ba4f13327"
+    },
+    {
+      "mode": 1,
+      "sequence": 12,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 6520,
+      "tx_peak": 4096,
+      "before": {
+        "blocks": 90411,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 90929,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "pilot3",
+      "command_warning": true,
+      "sha256": "33a6063727e126e220322c66ddad39caa3f55f0dd2e8aae593585ce66acc1cf4"
+    },
+    {
+      "mode": 2,
+      "sequence": 13,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 4,
+      "tx_peak": 0,
+      "before": {
+        "blocks": 91280,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 91799,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "quiet3",
+      "command_warning": true,
+      "sha256": "90b29e4badc6f9fe15465aa61dde05613c6d797a1bd27566ffe559ccbb311524"
+    },
+    {
+      "mode": 2,
+      "sequence": 14,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 5,
+      "tx_peak": 0,
+      "before": {
+        "blocks": 111789,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 112324,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "quiet4",
+      "command_warning": false,
+      "sha256": "ab0166cf1db0e6ba7589e4facf8b8e2248c32507bf12b966e6728b6b782c6d1c"
+    },
+    {
+      "mode": 1,
+      "sequence": 15,
+      "frames": 8192,
+      "wet_peak": 0,
+      "adc_peak": 6523,
+      "tx_peak": 4096,
+      "before": {
+        "blocks": 112682,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "after": {
+        "blocks": 113199,
+        "worst": 23277,
+        "fault": 0,
+        "resync": 0
+      },
+      "name": "pilot4",
+      "command_warning": false,
+      "sha256": "cc67f9d04984ae5be70acf4e4abfaf3226a75d6a01b55945a42d95dc17c87b4b"
+    }
+  ]
+}

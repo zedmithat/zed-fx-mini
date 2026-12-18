@@ -1,0 +1,34 @@
+PASS: DMA rings, SDRAM sections, stack, vectors, flash image extent and heap symbols
+.isr_vector             456    134217728
+.text                127164    134218184
+.data                   440    536870912
+.bss                  49480    536871352
+.audio_dma             1024    536936448
+.framebuffer         522240   3221225472
+.framebuffer_back    522240   3221749760
+.sdram              3072064   3223322624
+.sdram_bss             1024   3226394688
+flash 128076 bytes SHA256 B6CFB05A4DDBC0D10F15CE37A87226DBD248995CCEB6B939399D1C624664ACC9
+PASS: DMA rings, SDRAM sections, stack, vectors, flash image extent and heap symbols
+.isr_vector             456    536937472
+.text                127164    536937928
+.data                   440    536870912
+.bss                  49480    536871352
+.audio_dma             1024    536936448
+.framebuffer         522240   3221225472
+.framebuffer_back    522240   3221749760
+.sdram              3072064   3223322624
+.sdram_bss             1024   3226394688
+sram 128076 bytes SHA256 00725C6EFAC552316DBA904A80C6EA87487879FC5490E3328E0FFB1D58128627
+PASS: DMA rings, SDRAM sections, stack, vectors, flash image extent and heap symbols
+.isr_vector             456    536937472
+.text                128068    536937928
+.data                   448    536870912
+.bss                  50560    536871360
+.audio_dma             1024    536936448
+.profile_capture      49152    537133056
+.framebuffer         522240   3221225472
+.framebuffer_back    522240   3221749760
+.sdram              3072064   3223322624
+.sdram_bss             1024   3226394688
+profile 128988 bytes SHA256 E78EF5A58D40749D0A8AA1CC0D1E1AE10ED0093CAF6E5E948050C20DA5D21307

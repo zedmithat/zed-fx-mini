@@ -6,6 +6,8 @@ pushd "%~dp0.." || exit /b 1
 if not exist build-tests mkdir build-tests
 cd build-tests || exit /b 1
 set "flags=/nologo /std:c11 /experimental:c11atomics /O2 /D_CRT_SECURE_NO_WARNINGS /I../audio /I../board /I../ui /I../tests/panel_bsp"
+set "sources="
+call :run audio_guard || goto fail
 set "sources=../audio/audio_block.c"
 call :run audio_block || goto fail
 set "sources=../audio/auto_tempo.c"
@@ -29,9 +31,29 @@ set "flags=%flags% /DXONE_SIGNATURE"
 set "sources=../audio/*.c"
 call :run signature || goto fail
 call :run fx_switch || goto fail
+set "reference_flags=%flags%"
+set "flags=%flags% /DXONE_DELAY_VOICE"
+call :run signature || goto fail
+set "flags=%reference_flags%"
 set "flags=%flags% /DXONE_CLUB_UI"
+call :run grain_fx || goto fail
+call :run club_fx || goto fail
+call :run series || goto fail
+set "flags=%flags% /DXONE_RETURN_TRIMS"
+call :run series || goto fail
+set "flags=%flags% /DXONE_DELAY_VOICE"
+call :run series || goto fail
+set "flags=%flags% /DXONE_SERIES_MATCH"
+set "production_flags=%flags%"
+set "flags=%flags% /DTEST_SERIES_TAP"
+call :run series || goto fail
+set "flags=%production_flags%"
+call :run series_live || goto fail
 set "sources=%sources% ../ui/club_panel.c"
 call :run club_panel || goto fail
+set "flags=%flags% /DTEST_ANALOG_LOOP /DSIGNATURE_BOARD_PROFILE /DVECT_TAB_SRAM"
+set "sources=../tests/latency_probe.c"
+call :run analog_profile || goto fail
 popd
 exit /b 0
 

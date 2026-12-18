@@ -1,0 +1,106 @@
+{
+  "image_sha256": "47411E2ADED9D4D26DBE2FA0D351F28C3AB3CE0EBE4F1989A40AAE19124A82DB",
+  "injected": false,
+  "start_utc": "2026-12-17T20:02:58.7256456Z",
+  "read_utc": "2026-12-17T20:05:37.7620931Z",
+  "stage": 5,
+  "complete": 1,
+  "index": 52,
+  "pilot": 0,
+  "cases": 52,
+  "min_blocks": 2016,
+  "max_blocks": 2016,
+  "touch": {
+    "reads": 0,
+    "errors": 0,
+    "maximum": 0,
+    "multi_with_button": 0,
+    "bus_errors": 0,
+    "invalid_counts": 0,
+    "startup_errors": 0,
+    "first_valid_ms": 0,
+    "streak": 0,
+    "max_streak": 0,
+    "stale_releases": 0,
+    "last_error_ms": 0,
+    "invalid_header": 0,
+    "startup_waits": 31355,
+    "probe_reads": 157,
+    "probe_errors": 0
+  },
+  "faults": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ]
+  ],
+  "initial": {
+    "blocks": 118701,
+    "peak": 121171,
+    "fault": 0,
+    "snapshot": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "recovery": {
+      "attempts": 0,
+      "muted_halves": 0,
+      "successes": 0,
+      "at_block": 0,
+      "expected": 0,
+      "observed": 0,
+      "owner": 0,
+      "tx_left": 0,
+      "rx_left": 0
+    }
+  },
+  "followup": {
+    "blocks": 120312,
+    "peak": 121171,
+    "fault": 0,
+    "snapshot": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "recovery": {
+      "attempts": 0,
+      "muted_halves": 0,
+      "successes": 0,
+      "at_block": 0,
+      "expected": 0,
+      "observed": 0,
+      "owner": 0,
+      "tx_left": 0,
+      "rx_left": 0
+    }
+  },
+  "passed": true
+}

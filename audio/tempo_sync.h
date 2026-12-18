@@ -11,6 +11,8 @@ typedef struct {
 } TempoSync;
 
 void tempo_sync_init(TempoSync *clock);
+/* Measure only. The Club UI publishes phase and tempo together. */
+bool tempo_measure_tap(TempoSync *clock, uint32_t now_ms);
 bool tempo_sync_tap(TempoSync *clock, uint32_t now_ms);
 bool tempo_sync_midi_byte(TempoSync *clock, uint8_t byte, uint32_t now_us);
 #ifdef XONE_SIGNATURE
@@ -20,6 +22,12 @@ void tempo_phase_reset_audio(void);
 unsigned tempo_phase_revision(void);
 uint32_t tempo_phase_frames(unsigned bpm100,uint32_t *step,unsigned frames);
 uint32_t tempo_phase_block(unsigned bpm100, uint32_t *step);
+#ifdef CDJ_LINK_SYNC
+/* Audio thread only. Cycle length is a power of two from 1 to 16 beats. */
+void tempo_link_audio(uint32_t serial,unsigned beat,bool reacquire);
+bool tempo_link_active(void);
+uint32_t tempo_link_cycle(unsigned beats);
+#endif
 #endif
 
 /* Numerator in sixteenth notes, 1..16. bpm100 is in [6000,18000]. */

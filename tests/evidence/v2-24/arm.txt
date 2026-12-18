@@ -1,0 +1,6 @@
+PASS: DMA rings, SDRAM sections, stack, vectors, flash image extent and heap symbols
+flash 150536 bytes SHA256 3FF698EDAF3E482ABFFA3CB5F427920F5A02C14B2FDD443D2B4403911F99975D
+PASS: DMA rings, SDRAM sections, stack, vectors, flash image extent and heap symbols
+sram 150536 bytes SHA256 9F2E143BB02C602791156C6E6ECEE89573EC446453588CED90E5E6FE5E76597F
+PASS: DMA rings, SDRAM sections, stack, vectors, flash image extent and heap symbols
+profile 151468 bytes SHA256 47411E2ADED9D4D26DBE2FA0D351F28C3AB3CE0EBE4F1989A40AAE19124A82DB

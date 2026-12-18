@@ -1,4 +1,7 @@
 #include "board.h"
+#ifdef CDJ_LINK_MONITOR
+#include "cdj_ethernet.h"
+#endif
 #ifdef SIGNATURE_BOARD_PROFILE
 #include "signature_profile.h"
 #endif
@@ -25,6 +28,9 @@ int main(void)
         BSP_LED_On(LED1);
         for (;;) idle();
     }
+#ifdef CDJ_LINK_MONITOR
+    cdj_ethernet_init();
+#endif
     input_meter_init();
 #ifdef XONE_DJ_FILTER
     if (!filter_panel_init()) {
@@ -40,6 +46,12 @@ int main(void)
         uint32_t last_draw = HAL_GetTick();
         while (stream_fault == STREAM_OK) {
             uint32_t now = HAL_GetTick();
+#ifdef CDJ_LINK_MONITOR
+            cdj_ethernet_poll(now);
+#ifdef CDJ_LINK_SYNC
+            club_panel_link_poll();
+#endif
+#endif
 #ifdef SIGNATURE_BOARD_PROFILE
             signature_profile_poll(processed_blocks);
 #endif

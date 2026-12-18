@@ -45,6 +45,7 @@ static void stale_pool(void)
         select_fx(FX_GATE,false);
         fx_engine_process_block(input,output,1024);
         memset(&fx_pool,0x7f,sizeof fx_pool);
+        memset(&fx_pool_b,0x7f,sizeof fx_pool_b);
         FxControlBus c=fx_engine_controls();
         c.requested_fx=(FxId)id; c.touch_active=true; c.y_norm=0;
         /* Zero drive eliminates the deliberate bias transient. */
@@ -85,5 +86,5 @@ static void partitioned(void)
 int main(void)
 {
     transitions(); stale_pool(); partitioned();
-    puts("PASS: 256-frame fades, reversed request, eight stale-memory entries, fragmented in-place stereo and invalid controls");
+    puts("PASS: 256-frame fades, reversed request, all stale-memory entries, fragmented in-place stereo and invalid controls");
 }

@@ -15,7 +15,7 @@ The original foreground used `fx_engine_set_bpm`, `fx_engine_set_xy` and `fx_eng
 
 ## Reproducing the separate target
 
-Use the [build environment](../README.md#build-the-firmware) and set `$serial` to the target ST-LINK serial number for temporary SRAM loading. For Flash, use a separate build directory with `PHASE1_SRAM=OFF`.
+Use the [build environment](../README.md#build-the-release) and set `$serial` to the target ST-LINK serial number for temporary SRAM loading. For Flash, use a separate build directory with `PHASE1_SRAM=OFF`.
 
 ```powershell
 cmake -S . -B build-delay-ram -G Ninja "-DCMAKE_TOOLCHAIN_FILE=cmake/arm-gcc.cmake" "-DPHASE1_SRAM=ON" "-DXONE_DUB_DELAY=ON"

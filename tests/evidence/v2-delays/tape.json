@@ -1,0 +1,53 @@
+{
+  "before": {
+    "1000": [
+      -25.331,
+      -29.559,
+      -36.963
+    ],
+    "8000": [
+      -24.092,
+      -36.756,
+      -61.456
+    ],
+    "treble_change_4_vs_1_db": -25.732,
+    "identical_hold_seconds": 60,
+    "period_frames": 24000,
+    "second_echo_offsets": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "demo_peak_dbfs": -12.58,
+    "hot_peak_dbfs": -6.927
+  },
+  "new": {
+    "1000": [
+      -25.331,
+      -28.96,
+      -35.983
+    ],
+    "8000": [
+      -24.092,
+      -38.504,
+      -68.113
+    ],
+    "treble_change_4_vs_1_db": -33.369,
+    "identical_hold_seconds": 60,
+    "period_frames": 24000,
+    "second_echo_offsets": [
+      7,
+      4,
+      4,
+      7,
+      12,
+      15
+    ],
+    "demo_peak_dbfs": -11.878,
+    "hot_peak_dbfs": -6.379
+  },
+  "identical_first_echo": true
+}

@@ -1,0 +1,5 @@
+pad,renders,previous_pairs_within_3db,pairs_within_1db,pairs_within_2db,pairs_within_3db,renders_within_3db,median_abs_db,p95_abs_db,max_abs_db,peak_dbfs
+main,2048,57,239,254,256,1920,0.776,3.248,37.748,-1.28
+centre,2048,41,250,255,256,1943,0.741,3.029,37.296,-1.903
+cross,2048,60,241,253,255,1916,0.741,3.503,33.676,-1.767
+unseen,2048,,166,244,250,1926,0.994,3.189,14.478,-2.372

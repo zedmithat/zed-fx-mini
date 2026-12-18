@@ -1,0 +1,15 @@
+{
+  "sram_sha256": "00725C6EFAC552316DBA904A80C6EA87487879FC5490E3328E0FFB1D58128627",
+  "address": "0x20010400",
+  "start_utc": "2026-12-17T10:01:20.4511644+00:00",
+  "verified": true,
+  "flash_programmed": false,
+  "method": "User listening report",
+  "menu": true,
+  "pair": [
+    "DD-7",
+    "REVR"
+  ],
+  "uninterrupted": true,
+  "balanced": true
+}

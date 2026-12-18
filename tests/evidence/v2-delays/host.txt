@@ -1,0 +1,26 @@
+PASS: bounded resync, two-half priming and fade
+PASS: DMA ownership, 133128 NDTR cases and 144000-cycle guard
+PASS: stereo PCM sweep, unity range, soft knee, channel isolation, peak and RMS energy
+PASS: inverted stereo, 95..155 BPM, tempo change, reduced gain, reset, silence, hats and steady hum
+PASS: 25 stereo echo timings, kill-dry, one repeat, ring wrap, meters, feedback, routing
+PASS: stereo SVF response, cutoff endpoints, resonance, gate ramps, inline, Delay recall
+PASS: stereo capture, 15 tempo/division combinations, wrap, retrigger, empty history, HP, release and inline
+PASS: first returns L/R 1500/2308, long/short late energy 46767965.0, bright/dark difference energy 25459.7; HP, release tail, mode reset and inline
+PASS: tap, clock wrap, MIDI beat, LCD bounds, Hold, release, FX switching, tapped stereo PCM timing
+DD7 second/first repeat RMS: 100 Hz 0.022, 1.2 kHz 0.890, 12 kHz 0.423
+Freeze: 600 s, 2000 frames per cycle, 14400 cycles, maximum stereo PCM difference 0
+Freeze: 600 s, 48000 frames per cycle, 600 cycles, maximum stereo PCM difference 0
+PASS: 24 dub timings, stereo ping-pong, long freeze, low cut, diffuse decay, sculpt LP/HP, five gate divisions, MIDI phase and asymmetric edges at 15/85 percent duty
+PASS: 256-frame fades, reversed request, all stale-memory entries, fragmented in-place stereo and invalid controls
+DD7 second/first repeat RMS: 100 Hz 0.022, 1.2 kHz 0.877, 12 kHz 0.347
+Freeze: 600 s, 2000 frames per cycle, 14400 cycles, maximum stereo PCM difference 0
+Freeze: 600 s, 48000 frames per cycle, 600 cycles, maximum stereo PCM difference 0
+PASS: 24 dub timings, stereo ping-pong, long freeze, low cut, diffuse decay, sculpt LP/HP, five gate divisions, MIDI phase and asymmetric edges at 15/85 percent duty
+PASS: stereo offset, delay limits, reverse order and hop, freeze speeds and release, 750 Hz shimmer 0.01 -> 190.29
+PASS: SSB shift, stereo cents, octave, 60 BPM sparse echoes after bypass
+PASS: four routes, 256 cascades, eleven spill references, wet-only bypass, focus, capture and 18 ms release
+PASS: four routes, 256 cascades, eleven spill references, wet-only bypass, focus, capture and 18 ms release
+PASS: four routes, 256 cascades, eleven spill references, wet-only bypass, focus, capture and 18 ms release
+PASS: touch loss, held button recovery, page collision, single TAP reset
+PASS: independent page recall, banks, wet-only, freeze, full-axis cursor, TAP, MIDI, CPU badge, 12 LED thresholds, stereo isolation and peak hold
+PASS: isolated output, channel masks, 8 probe modes, rearm and idle mute

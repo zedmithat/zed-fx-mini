@@ -4,6 +4,9 @@ bool filter_panel_init(void);
 void filter_panel_poll(void);
 #ifdef XONE_CLUB_UI
 void club_panel_poll_touch(void);
+#ifdef CDJ_LINK_SYNC
+void club_panel_link_poll(void);
+#endif
 #endif
 #ifdef XONE_SIGNATURE
 #include <stdint.h>

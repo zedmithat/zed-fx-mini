@@ -87,6 +87,13 @@ static void MPU_Config(void)
     region.IsBufferable=MPU_ACCESS_NOT_BUFFERABLE;
     HAL_MPU_ConfigRegion(&region);
 #endif
+#ifdef CDJ_LINK_MONITOR
+    /* SRAM2 inherits normal, shareable, uncached, non-executable attributes. */
+    region.Number = MPU_REGION_NUMBER4;
+    region.BaseAddress = 0x2004C000;
+    region.Size = MPU_REGION_SIZE_16KB;
+    HAL_MPU_ConfigRegion(&region);
+#endif
     HAL_MPU_Enable(MPU_PRIVILEGED_DEFAULT);
 }
 

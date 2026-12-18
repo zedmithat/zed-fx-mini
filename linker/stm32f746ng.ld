@@ -4,7 +4,8 @@ MEMORY {
                LENGTH = DEFINED(run_from_sram) ? 239K : 1M
   DTCM (rw) : ORIGIN = 0x20000000, LENGTH = 64K
   AUDIO_DMA (rw) : ORIGIN = 0x20010000, LENGTH = 1K
-  PROFILE_RAM (rw) : ORIGIN = 0x20040000, LENGTH = 64K
+  PROFILE_RAM (rw) : ORIGIN = 0x20040000, LENGTH = 48K
+  ETH_RAM (rw) : ORIGIN = 0x2004C000, LENGTH = 16K
   FRAMEBUFFER (rw) : ORIGIN = 0xC0000000, LENGTH = 2M
   SDRAM_AUDIO (rw) : ORIGIN = 0xC0200000, LENGTH = 6M
 }
@@ -23,12 +24,16 @@ SECTIONS {
   PROVIDE(end = _ebss);
   .audio_dma (NOLOAD) : ALIGN(32) { KEEP(*(.audio_dma.rx)) KEEP(*(.audio_dma.tx)) } > AUDIO_DMA
   .profile_capture (NOLOAD) : { *(.profile_capture) } > PROFILE_RAM
+  .eth_dma (NOLOAD) : ALIGN(32) { *(.eth_dma) } > ETH_RAM
   .framebuffer (NOLOAD) : ALIGN(32) { __framebuffer = .; . += 480 * 272 * 4; } > FRAMEBUFFER
   .framebuffer_back 0xC0080000 (NOLOAD) : {
     __framebuffer_back = .;
     . += SIZEOF(.sdram) ? 480 * 272 * 4 : 0;
   } > FRAMEBUFFER
   .sdram (NOLOAD) : ALIGN(32) {
+    *(.sdram.fx_a)
+    . = ALIGN(32);
+    *(.sdram.fx_b)
     *(.sdram .sdram.*)
     . = ALIGN(32);
   } > SDRAM_AUDIO

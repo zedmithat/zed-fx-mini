@@ -12,7 +12,15 @@ void fx_engine_set_inline(bool enabled);
 void fx_engine_set_delay_pad(float x, float y, bool down);
 #endif
 #ifdef XONE_DJ_FILTER
-typedef enum { FX_TAPE, FX_FILT, FX_ROLL, FX_PLAT, FX_DD7, FX_BLKH, FX_GATE, FX_DRIV, FX_COUNT, FX_DELAY=FX_TAPE, FX_FILTER=FX_FILT, FX_REVERB=FX_PLAT, FX_DD7_DUB=FX_DD7,
+/* Retain the original eight IDs for the legacy panel and regression builds. */
+typedef enum { FX_TAPE, FX_FILT, FX_ROLL, FX_PLAT, FX_DD7, FX_BLKH, FX_GATE, FX_DRIV,
+       FX_SPIR, FX_SHIM, FX_REVR, FX_COMB, FX_FRZE,
+#ifdef XONE_CLUB_UI
+       FX_FSHF, FX_TERA, FX_SPRG, FX_CRYS, FX_PONG, FX_MPTC,
+       FX_DUCK, FX_PLUK, FX_PHAS, FX_RESO, FX_CHOR, FX_RING, FX_VORT,
+#endif
+       FX_COUNT,
+       FX_DELAY=FX_TAPE, FX_FILTER=FX_FILT, FX_REVERB=FX_PLAT, FX_DD7_DUB=FX_DD7,
        FX_BLACKHOLE=FX_BLKH, FX_GATER=FX_GATE, FX_DRIVE_FILTER=FX_DRIV } FxId;
 typedef FxId FxMode;
 #ifdef XONE_SIGNATURE
@@ -23,6 +31,22 @@ typedef struct {
     unsigned tap_sync_flag;
     FxId requested_fx;
 } FxControlBus;
+#ifdef XONE_CLUB_UI
+enum { FX_BANK_A, FX_BANK_B, FX_BANKS };
+typedef struct {
+    FxControlBus bank[FX_BANKS];
+    bool enabled[FX_BANKS];
+    unsigned focus;
+#ifdef CDJ_LINK_SYNC
+    /* One event stream for both slots, retained across intervening UI writes. */
+    uint32_t link_serial;
+    uint8_t link_beat;
+    bool link_reacquire;
+#endif
+} FxSeriesControl;
+FxSeriesControl fx_series_controls(void);
+void fx_series_publish(FxSeriesControl pair);
+#endif
 typedef struct { char field[3][26]; } FxStatusText;
 typedef struct {
     void (*init)(void);

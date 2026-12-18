@@ -9,7 +9,7 @@ _Static_assert(TRIAL_FRAMES % BLOCK_FRAMES == 0, "Complete records at block boun
 volatile uint32_t latency_state;
 /* Actual transmitted pilot, received L and received R, aligned to the same
    production callback frame index. Keep data immutable after completion. */
-#ifdef SIGNATURE_BOARD_PROFILE
+#if defined(SIGNATURE_BOARD_PROFILE) && !defined(_MSC_VER)
 __attribute__((section(".profile_capture"),aligned(32)))
 #endif
 volatile int16_t latency_capture[TRIALS][TRIAL_FRAMES][3];

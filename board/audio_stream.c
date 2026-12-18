@@ -1,4 +1,5 @@
 #include "audio_stream.h"
+#include "audio_recovery.h"
 #include "line_codec.h"
 #include "stm32f7xx_hal.h"
 #include <string.h>
@@ -26,7 +27,13 @@ _Static_assert(HALF_BUF_BYTES==256 && sizeof(tx_buf)==512, "Unexpected DMA geome
 volatile float dsp_cpu_avg_pct;
 static InputWindow meter_windows[2];
 static atomic_uint meter_slot;
-static unsigned expected_half, owners;
+static AudioGuard guard;
+static AudioRecovery recovery;
+static volatile struct {
+    uint32_t attempts, muted_halves, successes, at_block, expected, observed, owner, tx_left, rx_left;
+} resync_log;
+volatile AudioFaultSnapshot audio_fault_snapshot;
+_Static_assert(AUDIO_GUARD_CYCLES*2==AUDIO_CYCLE_BUDGET,"Check the DMA reuse deadline");
 static volatile bool live;
 volatile StreamFault stream_fault;
 volatile uint32_t processed_blocks, max_block_cycles;
@@ -162,41 +169,123 @@ void audio_stream_stop(void)
     if (rx.hdmarx) HAL_SAI_DMAStop(&rx);
 }
 
-static unsigned words_until_reuse(unsigned half, uint32_t remaining)
+/* Freeze the first error before stopping the stream. No live SWD polling needed. */
+static void record_fault(StreamFault code,GuardReason reason,AudioGuard before,
+                         unsigned half,unsigned owner,uint32_t tx_left,uint32_t rx_left,
+                         uint32_t elapsed)
 {
-    if (half == 0) return remaining <= BLOCK_WORDS ? remaining : 0;
-    return remaining > BLOCK_WORDS ? remaining - BLOCK_WORDS : 0;
+    if (stream_fault!=STREAM_OK) return;
+    audio_fault_snapshot=(AudioFaultSnapshot){
+        .reason=reason,.expected_half=before.expected_half,.previous_owners=before.owners,
+        .observed_half=half,.owner=owner,.tx_ndtr=tx_left,.rx_ndtr=rx_left,
+        .elapsed_cycles=elapsed,.completed_blocks=processed_blocks,
+        .tx_sr=SAI2_Block_A->SR,.rx_sr=SAI2_Block_B->SR,.dma_hisr=DMA2->HISR,
+        .tx_error=tx.ErrorCode,.rx_error=rx.ErrorCode
+    };
+    fault(code);
 }
 
-static void process_audio_half(int16_t *rx_ptr,int16_t *tx_ptr);
+static uint32_t process_audio_half(int16_t *rx_ptr,int16_t *tx_ptr,uint32_t start);
 
-static void half_ready(unsigned half, unsigned owner)
+static bool stream_io_error(void)
 {
-    if (half != expected_half || (owners & owner)) {
-        fault(STREAM_ORDER);
+    return tx.ErrorCode || rx.ErrorCode || tx_dma.ErrorCode || rx_dma.ErrorCode ||
+           ((SAI2_Block_A->SR|SAI2_Block_B->SR)&SAI_xSR_OVRUDR) ||
+           (DMA2->HISR&(DMA_HISR_TEIF4|DMA_HISR_TEIF7|DMA_HISR_DMEIF4|DMA_HISR_DMEIF7|
+                        DMA_HISR_FEIF4|DMA_HISR_FEIF7));
+}
+
+static void recover_half(unsigned half,unsigned owner)
+{
+    uint32_t start=DWT->CYCCNT;
+    uint32_t tx_left=DMA2_Stream4->NDTR,rx_left=DMA2_Stream7->NDTR;
+    AudioGuard before=recovery.pair;
+    if (!live || stream_io_error()) {
+        record_fault(STREAM_IO,GUARD_IO,before,half,owner,tx_left,rx_left,0);
         return;
     }
-    owners |= owner;
-    if (owners != 3) return;
-    owners = 0;
-    expected_half ^= 1;
+    SyncResult result=resync_step(&recovery,half,owner,tx_left,rx_left);
+    if (result==SYNC_WAIT) return;
+    if (result==SYNC_REJECT || result==SYNC_LATE) {
+        GuardReason why=audio_order(before,half,owner);
+        if (why==GUARD_OK) why=GUARD_WRONG_HALF;
+        if (result==SYNC_LATE) why=audio_slack(half,tx_left,rx_left);
+        record_fault(result==SYNC_LATE?STREAM_LATE:STREAM_ORDER,why,before,half,owner,
+                     tx_left,rx_left,0);
+        return;
+    }
+    /* Clear only a proven idle half, never the complete live ring. */
+    memset(tx_buf[half],0,HALF_BUF_BYTES);
+    SCB_CleanDCache_by_Addr((uint32_t *)tx_buf[half],HALF_BUF_BYTES);
+    uint32_t elapsed=DWT->CYCCNT-start;
+    if (audio_elapsed(elapsed)!=GUARD_OK) {
+        record_fault(STREAM_LATE,GUARD_CYCLES,before,half,owner,tx_left,rx_left,elapsed);
+        return;
+    }
+    ++resync_log.muted_halves;
+    if (result==SYNC_READY) {
+        guard=recovery.pair;
+        ++resync_log.successes;
+    }
+}
+
+static void half_ready(unsigned half,unsigned owner)
+{
+    if (stream_fault!=STREAM_OK) return;
+    if (recovery.phase!=SYNC_NORMAL) {
+        recover_half(half,owner);
+        return;
+    }
+#ifdef TEST_DMA_RESYNC
+#if !defined(SIGNATURE_BOARD_PROFILE) || !defined(VECT_TAB_SRAM) || !defined(XONE_CLUB_UI)
+#error DMA fault injection is allowed only in the muted SRAM Club profile
+#endif
+    if (!guard.owners && processed_blocks==256 && !recovery.attempted)
+        guard.expected_half^=1u;
+#endif
+    AudioGuard before=guard;
+    GuardReason why=audio_order(before,half,owner);
+    if (why!=GUARD_OK) {
+        uint32_t t=DMA2_Stream4->NDTR,r=DMA2_Stream7->NDTR;
+        if (stream_io_error()) {
+            record_fault(STREAM_IO,GUARD_IO,before,half,owner,t,r,0);
+        } else if (resync_start(&recovery,why,live)) {
+            ++resync_log.attempts;
+            resync_log.at_block=processed_blocks;
+            resync_log.expected=before.expected_half;
+            resync_log.observed=half;
+            resync_log.owner=owner;
+            resync_log.tx_left=t;
+            resync_log.rx_left=r;
+        } else {
+            record_fault(STREAM_ORDER,why,before,half,owner,t,r,0);
+        }
+        return;
+    }
+    guard.owners|=owner;
+    if (guard.owners!=(OWNER_RX|OWNER_TX)) return;
+    guard.owners=0;
+    guard.expected_half^=1;
     if (!live) return;
-    /* With both halves released and at least 32 frames of slack, neither
-       DMA can touch this pair during the bounded block routine. */
-    if (words_until_reuse(half, tx_dma.Instance->NDTR) < BLOCK_WORDS / 2 ||
-        words_until_reuse(half, rx_dma.Instance->NDTR) < BLOCK_WORDS / 2) {
-        fault(STREAM_LATE);
+    /* Capture the two counters once. The deadline includes this preflight. */
+    uint32_t start=DWT->CYCCNT;
+    uint32_t tx_left=tx_dma.Instance->NDTR,rx_left=rx_dma.Instance->NDTR;
+    why=audio_slack(half,tx_left,rx_left);
+    if (why!=GUARD_OK) {
+        record_fault(STREAM_LATE,why,before,half,owner,tx_left,rx_left,0);
         return;
     }
-    process_audio_half(rx_buf[half],tx_buf[half]);
+    uint32_t elapsed=process_audio_half(rx_buf[half],tx_buf[half],start);
+    if (audio_elapsed(elapsed)!=GUARD_OK)
+        record_fault(STREAM_LATE,GUARD_CYCLES,before,half,owner,tx_left,rx_left,elapsed);
+    ++processed_blocks;
 }
 
-static void process_audio_half(int16_t *rx_ptr,int16_t *tx_ptr)
+static uint32_t process_audio_half(int16_t *rx_ptr,int16_t *tx_ptr,uint32_t start)
 {
-    uint32_t start = DWT->CYCCNT;
     SCB_InvalidateDCache_by_Addr((uint32_t *)rx_ptr,HALF_BUF_BYTES);
     InputWindow *meter=&meter_windows[atomic_load_explicit(&meter_slot,memory_order_acquire)];
-#ifdef SIGNATURE_BOARD_PROFILE
+#if defined(SIGNATURE_BOARD_PROFILE) && !defined(TEST_ANALOG_LOOP)
     const int16_t *source=signature_signal;
 #else
     const int16_t *source=rx_ptr;
@@ -209,10 +298,13 @@ static void process_audio_half(int16_t *rx_ptr,int16_t *tx_ptr)
 #else
     audio_process_block(source, tx_ptr, meter);
 #endif
+    if (recovery.fade) resync_fade(&recovery,tx_ptr);
 #ifdef PHASE1_LATENCY_TEST
     latency_probe(rx_ptr, tx_ptr);
 #endif
-#ifdef SIGNATURE_BOARD_PROFILE
+#ifdef TEST_ANALOG_LOOP
+    analog_probe_block(rx_ptr,tx_ptr);
+#elif defined(SIGNATURE_BOARD_PROFILE)
     /* The diagnostic owns TX. Never feed the analog return back to the DAC. */
     latency_probe(rx_ptr,tx_ptr);
 #endif
@@ -220,12 +312,19 @@ static void process_audio_half(int16_t *rx_ptr,int16_t *tx_ptr)
     uint32_t elapsed = DWT->CYCCNT - start;
     dsp_cpu_avg_pct += 0.05f * (elapsed*(100.0f/AUDIO_CYCLE_BUDGET)-dsp_cpu_avg_pct);
 #ifdef SIGNATURE_BOARD_PROFILE
+#ifdef XONE_CLUB_UI
+    unsigned pair=pair_index;
+    if (pair<PROFILE_CASES) {
+        if (elapsed>pair_peaks[pair]) pair_peaks[pair]=elapsed;
+        ++pair_blocks[pair];
+    }
+#else
     unsigned mode=fx_engine_audible_mode();
     if (elapsed>signature_peak_cycles[mode]) signature_peak_cycles[mode]=elapsed;
 #endif
+#endif
     if (elapsed > max_block_cycles) max_block_cycles = elapsed;
-    if (elapsed >= 144000U) fault(STREAM_LATE);
-    ++processed_blocks;
+    return elapsed;
 }
 
 InputWindow audio_take_window(void)
@@ -238,11 +337,15 @@ InputWindow audio_take_window(void)
     return meter_windows[old];
 }
 
-void HAL_SAI_RxHalfCpltCallback(SAI_HandleTypeDef *h) { if (h == &rx) half_ready(0, 1); }
-void HAL_SAI_RxCpltCallback(SAI_HandleTypeDef *h)     { if (h == &rx) half_ready(1, 1); }
-void HAL_SAI_TxHalfCpltCallback(SAI_HandleTypeDef *h) { if (h == &tx) half_ready(0, 2); }
-void HAL_SAI_TxCpltCallback(SAI_HandleTypeDef *h)     { if (h == &tx) half_ready(1, 2); }
-void HAL_SAI_ErrorCallback(SAI_HandleTypeDef *h)      { (void)h; fault(STREAM_IO); }
+void HAL_SAI_RxHalfCpltCallback(SAI_HandleTypeDef *h) { if (h == &rx) half_ready(0, OWNER_RX); }
+void HAL_SAI_RxCpltCallback(SAI_HandleTypeDef *h)     { if (h == &rx) half_ready(1, OWNER_RX); }
+void HAL_SAI_TxHalfCpltCallback(SAI_HandleTypeDef *h) { if (h == &tx) half_ready(0, OWNER_TX); }
+void HAL_SAI_TxCpltCallback(SAI_HandleTypeDef *h)     { if (h == &tx) half_ready(1, OWNER_TX); }
+void HAL_SAI_ErrorCallback(SAI_HandleTypeDef *h)
+{
+    record_fault(STREAM_IO,GUARD_IO,guard,2,h==&rx?OWNER_RX:OWNER_TX,
+                 DMA2_Stream4->NDTR,DMA2_Stream7->NDTR,0);
+}
 void DMA2_Stream4_IRQHandler(void) { HAL_DMA_IRQHandler(&tx_dma); }
 void DMA2_Stream7_IRQHandler(void) { HAL_DMA_IRQHandler(&rx_dma); }
 void SAI2_IRQHandler(void)

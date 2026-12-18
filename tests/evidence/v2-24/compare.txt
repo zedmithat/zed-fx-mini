@@ -1,0 +1,11 @@
+PASS: independent page recall, banks, wet-only, freeze, full-axis cursor, TAP, MIDI, CPU badge, 12 LED thresholds, stereo isolation and peak hold
+PASS: 24 tabs, sixth-column toggles, independent D/B recall
+PASS: touch loss, held button recovery, page collision, single TAP reset
+PASS: independent page recall, banks, wet-only, freeze, full-axis cursor, TAP, MIDI, CPU badge, 12 LED thresholds, stereo isolation and peak hold
+MATCH outside tabs panel 6f1e6eefe05b7233009b43768587c0805fa07099a5d62a7a99ddaa443c9294f0
+MATCH splash c4eb9b54f9a32e136be7f40d3e49425a468abde56e0fc3a946141689476d9627
+MATCH outside tabs reverse 53585cd54cc3c2ff84ba4cae8c473170d227db90b9a726ebf56439e25120345b
+MATCH page-c 5ede551725209ffc1cac73f91bf28335b7b3ff9e429cd6b88b135b354a4c8cc5
+MATCH 38 profile cases + warm-up e8fb3fce2ecfd5186738691a167167dd4bc1ddc9dd04bdb1967614df67f1c24b
+V2 PCM SHA256 8db12d73cd6a6b8b14b7ad85ec25a1fc33df5f7de15c9e4b8bf21b0138fbd6fd
+Different PCM samples: 0 of 40960000

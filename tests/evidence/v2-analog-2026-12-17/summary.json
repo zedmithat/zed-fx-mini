@@ -1,0 +1,24 @@
+{
+  "rate_hz": 47991.07142857143,
+  "takes": 15,
+  "frames": 122880,
+  "command_warnings": [
+    "highR",
+    "quiet2",
+    "pilot3",
+    "quiet3"
+  ],
+  "pilots": 32,
+  "latency_ms": [
+    2.97972
+  ],
+  "min_correlation": 0.88525,
+  "output_peak_before_probe": 0,
+  "noise_dbfs": [
+    -90.5026,
+    -90.6128
+  ],
+  "max_thdn_pct": 0.039088,
+  "worst_other_ac_dbc": -66.5331,
+  "worst_other_fundamental_dbc": -102.8505
+}

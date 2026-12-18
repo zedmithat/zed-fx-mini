@@ -8,3 +8,8 @@ void dub_status(const FxControlBus *c,FxStatusText *t);
 void dark_status(const FxControlBus *c,FxStatusText *t);
 void gate_status(const FxControlBus *c,FxStatusText *t);
 void drive_status(const FxControlBus *c,FxStatusText *t);
+void spiral_status(const FxControlBus *c,FxStatusText *t);
+void shimmer_status(const FxControlBus *c,FxStatusText *t);
+void reverse_status(const FxControlBus *c,FxStatusText *t);
+void comb_status(const FxControlBus *c,FxStatusText *t);
+void freeze_status(const FxControlBus *c,FxStatusText *t);

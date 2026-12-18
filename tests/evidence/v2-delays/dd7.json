@@ -1,0 +1,39 @@
+{
+  "before": {
+    "1000": [
+      -21.161,
+      -23.158,
+      -27.089
+    ],
+    "8000": [
+      -19.878,
+      -25.824,
+      -37.897
+    ],
+    "treble_change_4_vs_1_db": -12.091,
+    "identical_hold_seconds": 60,
+    "period_frames": 12000,
+    "freeze_below_100_dbfs": -44.647,
+    "demo_peak_dbfs": -7.06,
+    "hot_peak_dbfs": -2.361
+  },
+  "new": {
+    "1000": [
+      -21.161,
+      -23.348,
+      -27.535
+    ],
+    "8000": [
+      -19.878,
+      -27.056,
+      -41.565
+    ],
+    "treble_change_4_vs_1_db": -15.313,
+    "identical_hold_seconds": 60,
+    "period_frames": 12000,
+    "freeze_below_100_dbfs": -89.772,
+    "demo_peak_dbfs": -7.07,
+    "hot_peak_dbfs": -2.359
+  },
+  "identical_first_echo": true
+}

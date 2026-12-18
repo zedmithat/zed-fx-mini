@@ -4,12 +4,12 @@ The detector listens to **CN11**, even when the pad is idle. Send some kick drum
 
 | Display | Meaning |
 |---|---|
-| SEEK | Waiting for a consistent beat. Effects keep the last valid BPM, initially 120 |
+| SEEK BPM | Waiting for a consistent beat. Effects keep the last valid BPM, initially 120 |
 | AUTO | Tracking the input from 95 to 155 BPM |
-| TAP | Manual tempo from 60 to 180 BPM |
+| MANUAL | Manual tempo from 60 to 180 BPM |
 | EXT | External clock supplied to the clock interface. The standard enclosure has no DIN input |
 
-Tap quarter notes for manual control. The engine averages the last four intervals, ignores gaps under 200 ms and restarts the sequence after gaps over 1,500 ms. A valid tap clears the automatic tracker history. Hold **TAP** for 700 ms to resume automatic tracking. The tempo display also switches sources. A BPM estimate alone does not identify the first beat of a bar.
+Tap quarter notes for manual control. The engine averages the last four intervals, ignores gaps under 200 ms and restarts the sequence after gaps over 1,500 ms. A valid tap clears the automatic tracker history. Hold **TAP** for 700 ms to resume automatic tracking. On Wide Rhythm, tap the adjacent 1–4 beat area to return to LINK. A BPM estimate alone does not identify the first beat of a bar.
 
 ## Detector
 
@@ -24,7 +24,7 @@ On two 24-second PCM excerpts the tracker locked in the fifth second. *French Ki
 
 ## Earlier four-effect target
 
-The original prototype used a 35–150 Hz onset method derived from earlier Mixxx tests. It opened on REVERB and used two matching estimates for AUTO LOCK. The current Club controls are described [here](club-ui.md). To reproduce the earlier target, follow the [toolchain setup](../README.md#build-the-firmware) and set `$serial` to the ST-LINK serial number.
+The original prototype used a 35–150 Hz onset method derived from earlier Mixxx tests. It opened on REVERB and used two matching estimates for AUTO LOCK. The current Club controls are described [here](club-ui.md). To reproduce the earlier target, follow the [toolchain setup](../README.md#build-the-release) and set `$serial` to the ST-LINK serial number.
 
 ```powershell
 cmake -S . -B build-auto-ram -G Ninja "-DCMAKE_TOOLCHAIN_FILE=cmake/arm-gcc.cmake" "-DPHASE1_SRAM=ON" "-DXONE_AUTO_TEMPO=ON"

@@ -1,5 +1,6 @@
 #ifdef XONE_SIGNATURE
 #include "fx_status.h"
+#include "grain_fx.h"
 #include "signature_fx.h"
 #include "beat_roll.h"
 #include "dj_filter.h"
@@ -62,4 +63,63 @@ void drive_status(const FxControlBus *c,FxStatusText *t) {
     value(t->field[1],"DRIVE ",lroundf(100*c->y_norm),"%");
     if (hz) value(t->field[2],"CUT ",lroundf(hz)," Hz"); else strcpy(t->field[2],"FULL BAND");
 }
+void spiral_status(const FxControlBus *c,FxStatusText *t) {
+    value(t->field[0],"TIME ",lroundf(spiral_ms(c->x_norm))," ms");
+    value(t->field[1],"FB ",lroundf(15+79*c->y_norm),"%");
+    strcpy(t->field[2],"HPF 180 Hz");
+}
+void shimmer_status(const FxControlBus *c,FxStatusText *t) {
+    value(t->field[0],"SHIM ",lroundf(85*c->x_norm),"%");
+    value(t->field[1],"DECAY ",lroundf(1500+10500*c->y_norm)," ms");
+    strcpy(t->field[2],"+1 OCT");
+}
+void reverse_status(const FxControlBus *c,FxStatusText *t) {
+    static const char *const notes[]={"SYNC 1/8","SYNC 1/4","SYNC 1/2"};
+    strcpy(t->field[0],notes[reverse_band(c->x_norm)]);
+    value(t->field[1],"FB ",lroundf(85*c->y_norm),"%");
+    strcpy(t->field[2],"HPF 180 Hz");
+}
+void comb_status(const FxControlBus *c,FxStatusText *t) {
+    value(t->field[0],"FREQ ",lroundf(comb_hz(c->x_norm))," Hz");
+    value(t->field[1],"RES ",lroundf(20+73*c->y_norm),"%");
+    strcpy(t->field[2],"HPF 120 Hz");
+}
+void freeze_status(const FxControlBus *c,FxStatusText *t) {
+    unsigned rate=lroundf(100*freeze_speed(c->x_norm));
+    char *s=t->field[0];
+    s[0]='0'+rate/100; s[1]='.'; s[2]='0'+rate/10%10; s[3]='0'+rate%10;
+    s[4]='x'; s[5]=0;
+    value(t->field[1],"LPF ",lroundf(freeze_hz(c->y_norm))," Hz");
+    strcpy(t->field[2],c->touch_active||c->hold_active?"FROZEN":"REC 120 ms");
+}
+#ifdef XONE_CLUB_UI
+#include "club_fx.h"
+void club_fx_status(const FxControlBus *c,FxStatusText *t)
+{
+    static const char *const notes[]={"1/8","3/16","1/4","1/2"};
+    static const char *const ratios[]={"1/8 : 3/16","3/16 : 1/4","1/4 : 3/8","3/8 : 1/2"};
+    float x=c->x_norm,y=c->y_norm;
+    char (*f)[26]=t->field;
+    switch (c->requested_fx) {
+    case FX_FSHF:
+        value(f[0],shift_hz(x)<0?"SHIFT -":"SHIFT ",lroundf(fabsf(shift_hz(x)))," Hz");
+        value(f[1],"FB ",lroundf(85*y),"%"); strcpy(f[2],"HPF 150 Hz"); break;
+    case FX_TERA:
+        value(f[0],"TIME ",lroundf(120+330*x)," ms");
+        value(f[1],"FB ",lroundf(23+71*y),"%"); strcpy(f[2],"DISPERSION"); break;
+    case FX_SPRG:
+        value(f[0],"DECAY ",lroundf(100*x),"%");
+        value(f[1],"TONE ",lroundf(100*y),"%"); strcpy(f[2],"300-4500 Hz"); break;
+    case FX_CRYS:
+        strcpy(f[0],notes[rhythm_zone(x)]); value(f[1],"FB ",lroundf(88*y),"%");
+        strcpy(f[2],"+12 ST"); break;
+    case FX_PONG:
+        strcpy(f[0],ratios[rhythm_zone(x)]); value(f[1],"FB ",lroundf(90*y),"%");
+        value(f[2],"WIDTH ",lroundf(50+50*y),"%"); break;
+    default:
+        value(f[0],"+/-",lroundf(3+15*x)," ct"); value(f[1],"TIME ",lroundf(12+16*y)," ms");
+        value(f[2],"FB ",lroundf(40*y),"%"); break;
+    }
+}
+#endif
 #endif

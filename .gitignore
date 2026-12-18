@@ -1,4 +1,6 @@
 /build*/
+/host-log.txt
+/build-v2-output.log
 /.codex-attachments/
 __pycache__/
 *.pyc
@@ -26,3 +28,6 @@ __pycache__/
 /enclosure/ultra25/assembly_detail.png
 /enclosure/ultra25/corner_detail.png
 /enclosure/ultra25/fixing_detail.png
+
+/build-*.log
+/tmp/

@@ -25,7 +25,7 @@ SRAM SHA-256 — `81FC2EBBE60B8FDF8CAEDF954BB3C5E827F465194E7AA79322451524ED6F67
 
 ## Reproducing the separate target
 
-Use the [build environment](../README.md#build-the-firmware) and set `$serial` to the target ST-LINK serial number for temporary SRAM loading. For Flash, use a separate build directory with `PHASE1_SRAM=OFF`.
+Use the [build environment](../README.md#build-the-release) and set `$serial` to the target ST-LINK serial number for temporary SRAM loading. For Flash, use a separate build directory with `PHASE1_SRAM=OFF`.
 
 ```powershell
 cmake -S . -B build-filter-ram -G Ninja "-DCMAKE_TOOLCHAIN_FILE=cmake/arm-gcc.cmake" "-DPHASE1_SRAM=ON" "-DXONE_DJ_FILTER=ON"

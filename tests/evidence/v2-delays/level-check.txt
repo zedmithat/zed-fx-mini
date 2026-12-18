@@ -1,0 +1,8 @@
+main DD-7 median drift vs calibrated Stage 4 (dB) -0.009
+main TAPE median drift vs calibrated Stage 4 (dB) -0.014
+main 16.758 1.989
+shifted DD-7 median drift vs calibrated Stage 4 (dB) -0.0165
+shifted TAPE median drift vs calibrated Stage 4 (dB) -0.0115
+shifted 16.472 1.167
+PASS: 640 matched renders, 16 wet trims and unchanged unity output
+PASS: 8 level comparisons, DD-7 continuity through sample 214499, 15 hot positions
