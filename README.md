@@ -2,7 +2,7 @@
 
 A standalone stereo effects processor for the **STM32F746G-DISCO**. Play any two of **24 effects** in series using a 480 × 272 touchscreen. One finger shapes the sound while the other can freeze a loop, change slots or browse effects. The output is **100% wet** for parallel sends and returns.
 
-**v2.1.2 · Wide Rhythm**  |  [Download Flash firmware](https://github.com/zedmithat/zed-fx-mini/releases/download/v2.1.2/zed-fx-mini-2.1.2.bin) · [Release notes and checksums](https://github.com/zedmithat/zed-fx-mini/releases/tag/v2.1.2) · [Print kit](https://github.com/zedmithat/zed-fx-mini/releases/download/v2.1.2/zed-fx-mini-ultra25-print-en.zip)
+**v2.1.2 · Wide Rhythm**  |  [Download Flash firmware](https://github.com/zedmithat/zed-fx-mini/releases/download/v2.1.2/zed-fx-mini-2.1.2.bin) · [Release notes and checksums](https://github.com/zedmithat/zed-fx-mini/releases/tag/v2.1.2) · [Fit 5.55 M3 print kit](https://github.com/zedmithat/zed-fx-mini/releases/download/v2.1.2/zed-fx-mini-fit555-m3.zip)
 
 <p align="center">
   <img src="docs/wide-start.png" width="48%" alt="Both slots off at startup with Page B and LINK waiting for a player">
@@ -64,9 +64,11 @@ Both board sockets use 3.5 mm stereo TRS. Tip carries left, ring carries right a
 
 ## Print the enclosure
 
-[Ultra 25 print kit](https://github.com/zedmithat/zed-fx-mini/releases/download/v2.1.2/zed-fx-mini-ultra25-print-en.zip) · [Assembly guide](enclosure/ultra25/Assembly.md) · [STEP model](enclosure/ultra25/Ultra25.step) · [Wood-grain sides](enclosure/ultra25/WoodPanels.md)
+[Fit 5.55 M3 print and CAD kit](https://github.com/zedmithat/zed-fx-mini/releases/download/v2.1.2/zed-fx-mini-fit555-m3.zip) · [Assembly guide and fit checks](enclosure/fit555-m3/README.md) · [Four-body STEP](enclosure/fit555-m3/fit555_m3.step)
 
-Print the shell, bottom plate and one pair of side cheeks. Test the bezel and port alignment with the fit jig before printing the full enclosure. The kit contains the previously published Ultra 25 mechanical design.
+Print **four parts** for the 25° enclosure. The removable front panel holds the board, the tray exposes the onboard ports and two 6 mm side cheeks secure the assembly. The latest tray raises all rear openings 1 mm toward the display. Test your board and plugs with the matching rear gauge first. For bulky cables choose the **Open** tray. Both variants use the same front panel and cheeks.
+
+For existing builds, the [legacy Ultra 25 files](enclosure/ultra25/Assembly.md) remain available. Its mounting pattern differs from Fit 5.55 M3.
 
 ## Build the release
 

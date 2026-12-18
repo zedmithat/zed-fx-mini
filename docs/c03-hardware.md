@@ -19,4 +19,4 @@ The C03 display is U19 GJX043A6-40DY. LTDC drives 480 × 272 pixels and I²C3 po
 
 At 216 MHz the 16-bit FMC interface addresses 8 MiB of the IS42S32400F-6BL across four banks, 4,096 rows and 256 columns. Firmware resides in internal Flash. Effects use SDRAM. The W25Q128JVEIQ QSPI part is unused. The two aligned audio DMA rings reside in SRAM1. See [clocks and memory](phase1-configuration.md).
 
-The enclosure uses the B-V14 STEP geometry for hole centres and connector profiles. The optical offset came from a C03 photograph and was checked with a physical bezel. For a different board or cable, use the [fit jig and port trial](../enclosure/ultra25/Assembly.md) before printing all four parts.
+The [Fit 5.55 M3 enclosure](../enclosure/fit555-m3/README.md) combines B-V14 mounting geometry with the measured display stack and revised rear openings. Test the glass seat with the protective film in place if fitted. Use the matching rear gauge with the board installed in the front panel and check the actual plugs before printing a full tray.

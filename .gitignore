@@ -11,6 +11,7 @@ __pycache__/
 .env
 /.venv/
 /enclosure/*
+!/enclosure/fit555-m3/
 !/enclosure/ultra25/
 !/enclosure/c03/
 !/enclosure/wedge150/

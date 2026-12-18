@@ -1,5 +1,7 @@
 # ZED FX MINI · Ultra 25 assembly
 
+> **Legacy enclosure.** For a new build use the [Fit 5.55 M3 guide](../fit555-m3/README.md). The two enclosures have different mounts.
+
 The enclosure is a 25° desktop wedge measuring 146 × 105.6 × 61.17 mm including the side panels. It exposes the board's own connectors and keeps all fasteners off the touchscreen face.
 
 ## Print and fit
